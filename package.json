@@ -40,6 +40,7 @@
     "jose": "^6.1.3",
     "jspdf": "^4.0.0",
     "lucide-react": "^0.562.0",
+    "motion": "^13.4.1",
     "next": "^16.2.2",
     "nodemailer": "^8.0.4",
     "postcss": "^8.5.6",

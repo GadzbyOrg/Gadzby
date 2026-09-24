@@ -1,0 +1,138 @@
+/*
+ * Palette verrouillée de la rétro.
+ *
+ * L'app propose six thèmes × clair/sombre ; la rétro, elle, doit être
+ * identique pour tout le monde — c'est ce qui garantit que la capture d'écran
+ * partagée par un utilisateur ressemble à celle de son voisin, et que l'image
+ * de partage générée côté serveur corresponde à ce qu'il a vu.
+ *
+ * Aucun token de `globals.css` n'est utilisé ici : ils changent avec le thème.
+ */
+
+[data-retro] {
+	--retro-ink: #0b0a08;
+	--retro-cream: #f5efe1;
+	--retro-amber: #f59e0b;
+	--retro-plum: #3b1e3f;
+	--retro-forest: #12291e;
+	--retro-brique: #8c2f1e;
+
+	--retro-display: clamp(3.25rem, 1rem + 13vw, 10rem);
+	--retro-headline: clamp(1.75rem, 1rem + 3.5vw, 3.5rem);
+	--retro-label: clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem);
+
+	--retro-ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--retro-dur: 600ms;
+
+	--retro-gutter: clamp(1rem, 0.5rem + 3vw, 5rem);
+
+	background-color: var(--retro-ink);
+	color: var(--retro-cream);
+	font-family: var(--font-retro-sans), system-ui, sans-serif;
+}
+
+/* Chiffres et lignes de titre : l'italique Playfair, déjà chargée par le layout racine. */
+[data-retro] .retro-display {
+	font-family: var(--font-retro-serif), "Playfair Display", serif;
+	font-style: italic;
+	font-weight: 600;
+	font-size: var(--retro-display);
+	line-height: 0.86;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+	text-wrap: balance;
+}
+
+[data-retro] .retro-headline {
+	font-family: var(--font-retro-serif), "Playfair Display", serif;
+	font-style: italic;
+	font-weight: 400;
+	font-size: var(--retro-headline);
+	line-height: 1.02;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+/* Mobilier éditorial : intertitres, numérotation, légendes. */
+[data-retro] .retro-label {
+	font-size: var(--retro-label);
+	font-weight: 600;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	opacity: 0.62;
+}
+
+[data-retro] .retro-rule {
+	border: 0;
+	border-top: 1px solid currentColor;
+	opacity: 0.22;
+}
+
+/*
+ * Grain : une seule couche fixe en overlay. C'est elle qui empêche les aplats
+ * de couleur de ressembler à un template, pour un coût d'un seul élément.
+ */
+[data-retro] .retro-grain {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	pointer-events: none;
+	mix-blend-mode: overlay;
+	opacity: 0.16;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Le fond plein écran dont la couleur est interpolée au fil du défilement.
+ *
+ * Il doit peindre AU-DESSUS du fond d'encre de `[data-retro]`, qui ne sert que
+ * de filet de sécurité avant l'hydratation : un `z-index` négatif le ferait
+ * passer derrière, et toutes les sections resteraient noires.
+ */
+[data-retro] .retro-field {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	transition: background-color var(--retro-dur) var(--retro-ease);
+}
+
+[data-retro] main {
+	position: relative;
+	z-index: 1;
+}
+
+[data-retro] .retro-section {
+	min-height: 100svh;
+	padding-block: clamp(4rem, 3rem + 6vw, 9rem);
+	padding-inline: var(--retro-gutter);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+/* Le masque d'apparition du texte : clip-path, jamais une propriété de flux. */
+[data-retro] .retro-mask {
+	clip-path: inset(0 0 100% 0);
+	transition:
+		clip-path var(--retro-dur) var(--retro-ease),
+		opacity var(--retro-dur) var(--retro-ease);
+	opacity: 0;
+}
+
+[data-retro] .retro-mask[data-shown="true"] {
+	clip-path: inset(0 0 0 0);
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-retro] .retro-field {
+		transition: none;
+	}
+
+	[data-retro] .retro-mask,
+	[data-retro] .retro-mask[data-shown="true"] {
+		clip-path: none;
+		opacity: 1;
+		transition: none;
+	}
+}
