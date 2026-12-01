@@ -1,9 +1,10 @@
 "use server";
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 
 import { db } from "@/db";
 import { productCategories, products, productVariants, shops, shopUsers } from "@/db/schema";
+import { ARCHIVED_CATEGORY_NAME } from "@/features/shops/category-constants";
 import { authenticatedAction, authenticatedActionNoInput } from "@/lib/actions";
 import { AppError } from "@/lib/errors";
 
@@ -251,7 +252,10 @@ export async function getSelfServiceProducts(shopSlug: string) {
 		});
 
 		const categoriesList = await db.query.productCategories.findMany({
-			where: eq(productCategories.shopId, shop.id),
+			where: and(
+				eq(productCategories.shopId, shop.id),
+				ne(productCategories.name, ARCHIVED_CATEGORY_NAME)
+			),
 			orderBy: (categories, { asc }) => [asc(categories.name)]
 		});
 

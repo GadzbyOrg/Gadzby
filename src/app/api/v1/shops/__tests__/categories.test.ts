@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { GET } from "../[shopId]/categories/route";
 import * as apiAuth from "@/lib/api-auth";
 import { db } from "@/db";
+import { PgDialect } from "drizzle-orm/pg-core";
 
 vi.mock("@/lib/api-auth", () => ({
 	validateApiKey: vi.fn(),
@@ -80,6 +81,19 @@ describe("GET /api/v1/shops/[shopId]/categories", () => {
 		expect(json.success).toBe(true);
 		expect(json.categories).toEqual(mockCategories);
 		expect(db.query.productCategories.findMany).toHaveBeenCalled();
+	});
+
+	it("should exclude the system archive category from the query", async () => {
+		vi.mocked(apiAuth.validateApiKey).mockResolvedValue({ success: true, keyRecord: { id: "key-1" } as any });
+		vi.mocked(apiAuth.rateLimit).mockResolvedValue({ success: true });
+		(db.query.productCategories.findMany as any).mockResolvedValue([]);
+
+		const req = new NextRequest("http://localhost/api/v1/shops/11111111-1111-4111-8111-111111111111/categories");
+		await GET(req, makeParams("11111111-1111-4111-8111-111111111111"));
+
+		const { where } = (db.query.productCategories.findMany as any).mock.calls[0][0];
+		const params = new PgDialect().sqlToQuery(where).params;
+		expect(params).toContain("__system_archived");
 	});
 
 	it("should return 500 on unexpected error", async () => {

@@ -11,6 +11,7 @@ import {
 	shops,
 	transactions,
 } from "@/db/schema"; // productRestocks removed
+import { ARCHIVED_CATEGORY_NAME } from "@/features/shops/category-constants";
 import { authenticatedAction } from "@/lib/actions";
 import { verifySession } from "@/lib/session";
 import { ShopService } from "@/services/shop-service";
@@ -343,7 +344,7 @@ export async function getShopCategories(shopSlug: string) {
 		const categoriesList = await db.query.productCategories.findMany({
 			where: and(
 				eq(productCategories.shopId, shop.id),
-				ne(productCategories.name, "__system_archived"),
+				ne(productCategories.name, ARCHIVED_CATEGORY_NAME),
 			),
 			orderBy: (categories, { asc }) => [asc(categories.name)],
 		});
@@ -385,7 +386,7 @@ export async function getPublicCatalogProducts(shopSlug: string) {
 		const categoriesList = await db.query.productCategories.findMany({
 			where: and(
 				eq(productCategories.shopId, shop.id),
-				ne(productCategories.name, "__system_archived"),
+				ne(productCategories.name, ARCHIVED_CATEGORY_NAME),
 			),
 			orderBy: (categories, { asc }) => [asc(categories.name)],
 		});

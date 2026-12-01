@@ -23,6 +23,10 @@ import {
 	transactions,
 	users,
 } from "@/db/schema";
+import {
+	ARCHIVED_CATEGORY_LABEL,
+	ARCHIVED_CATEGORY_NAME,
+} from "@/features/shops/category-constants";
 import { authenticatedAction } from "@/lib/actions";
 import { AppError } from "@/lib/errors";
 
@@ -268,6 +272,10 @@ export const getCategorySalesStats = authenticatedAction(
 
 		const mappedStats = stats.map((s) => ({
 			...s,
+			categoryName:
+				s.categoryName === ARCHIVED_CATEGORY_NAME
+					? ARCHIVED_CATEGORY_LABEL
+					: s.categoryName,
 			totalRevenue: Number(s.totalRevenue),
 		}));
 
