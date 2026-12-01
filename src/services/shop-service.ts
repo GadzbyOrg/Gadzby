@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { eventExpenseSplits, eventParticipants,eventRevenues, events, inventoryAuditItems, inventoryAudits, productCategories, productRestocks, products, productVariants, shopExpenses, shopRoles, shops, shopUsers, transactions } from "@/db/schema";
+import { ARCHIVED_CATEGORY_NAME, isReservedCategoryName } from "@/features/shops/category-constants";
 import { SHOP_PERMISSIONS } from "@/features/shops/permissions";
 import { AppError } from "@/lib/errors";
 
@@ -308,6 +309,10 @@ export class ShopService {
     }
 
     static async createCategory(shopId: string, name: string) {
+        if (isReservedCategoryName(name)) {
+            throw new AppError("Ce nom de catégorie est réservé");
+        }
+
         const existingCategory = await db.query.productCategories.findFirst({
             where: and(
                 eq(productCategories.shopId, shopId),
@@ -327,6 +332,10 @@ export class ShopService {
     }
 
     static async updateCategory(shopId: string, categoryId: string, name: string) {
+        if (isReservedCategoryName(name)) {
+            throw new AppError("Ce nom de catégorie est réservé");
+        }
+
         const existingCategory = await db.query.productCategories.findFirst({
             where: and(
                 eq(productCategories.shopId, shopId),
@@ -369,18 +378,18 @@ export class ShopService {
             });
 
             if (archivedProducts.length > 0) {
-                // Find or create hidden "__system_archived" category
+                // Find or create hidden ARCHIVED_CATEGORY_NAME category
                 let archiveCat = await tx.query.productCategories.findFirst({
                     where: and(
                         eq(productCategories.shopId, shopId),
-                        eq(productCategories.name, "__system_archived")
+                        eq(productCategories.name, ARCHIVED_CATEGORY_NAME)
                     )
                 });
 
                 if (!archiveCat) {
                     const [newCat] = await tx.insert(productCategories).values({
                         shopId,
-                        name: "__system_archived"
+                        name: ARCHIVED_CATEGORY_NAME
                     }).returning();
                     archiveCat = newCat;
                 }

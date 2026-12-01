@@ -1,8 +1,9 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { productCategories } from "@/db/schema";
+import { ARCHIVED_CATEGORY_NAME } from "@/features/shops/category-constants";
 import { rateLimit, validateApiKey } from "@/lib/api-auth";
 import {
 	handleRouteError,
@@ -27,7 +28,10 @@ export async function GET(
 
 	try {
 		const categories = await db.query.productCategories.findMany({
-			where: eq(productCategories.shopId, shopId.value),
+			where: and(
+				eq(productCategories.shopId, shopId.value),
+				ne(productCategories.name, ARCHIVED_CATEGORY_NAME),
+			),
 			orderBy: [asc(productCategories.name)],
 			columns: { id: true, name: true, shopId: true },
 		});
