@@ -1,0 +1,297 @@
+/* ── NOËL ───────────────────────────────────────────── */
+/* Thème saisonnier, activé par theme-state.ts du 1er au 24 décembre. */
+
+html[data-theme="noel"] {
+  --color-surface-100: #e6eff3;
+  --color-surface-700: #5b3a49;
+  --color-surface-900: #f8fbfc;
+  --color-surface-950: #d3e2e9;
+  --color-elevated: #dbe8ed;
+  --color-border: #b0c7d1;
+  --color-fg: #2b0a16;
+  --color-fg-muted: #5b3a49;
+  --color-fg-subtle: #6a4c5a;
+  --color-chart-primary: #c9252f;
+  --color-chart-secondary: #2f8f74;
+
+  --color-accent-200: #ffe6ae;
+  --color-accent-300: #ffd47a;
+  --color-accent-400: #a51a2b;
+  --color-accent-500: #c9252f;
+  --color-accent-600: #c9252f;
+  --color-accent-700: #a51a2b;
+  --color-accent-800: #7f1424;
+  --color-accent-900: #5c0f1d;
+  --color-accent-950: #330610;
+
+  --recap-accent: #f58a32;
+  --christmas-flake: #9dbccb;
+}
+
+html[data-theme="noel"][data-mode="dark"] {
+  --color-surface-100: #2b0a16;
+  --color-surface-700: #8d5263;
+  --color-surface-900: #3d1020;
+  --color-surface-950: #1f0610;
+  --color-elevated: #55192d;
+  --color-border: #6b2a3e;
+  --color-fg: #fbeee6;
+  --color-fg-muted: #dcb3b4;
+  --color-fg-subtle: #c99aa1;
+  --color-accent-400: #ffbd45;
+  --color-accent-500: #f58a32;
+  --color-chart-primary: #ffbd45;
+  --color-chart-secondary: #58b898;
+
+  --christmas-flake: #fbeee6;
+}
+
+/* Les boutons rouges gardent un texte clair, même en mode clair. */
+html[data-theme="noel"]:not([data-mode="dark"]) :is(.bg-accent-600, .bg-accent-700).text-fg:not(:disabled) {
+  color: #fbeee6;
+}
+
+/* Icône active du menu : le rouge 700 se confond avec le fond sombre. */
+html[data-theme="noel"][data-mode="dark"] .text-accent-700 {
+  color: var(--color-accent-400);
+}
+
+/* ── NOM DU CAMPUS ──────────────────────────────────── */
+
+.campus-name {
+  font-family: "Playfair Display", serif;
+}
+
+html[data-theme="noel"] .campus-name {
+  font-family: "Grenze Gotisch", "Playfair Display", serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.35em;
+  line-height: 1;
+}
+
+/* ── DÉCOR ──────────────────────────────────────────── */
+/* Masqué hors du thème de Noël : ni image téléchargée, ni animation. */
+
+.christmas-snow,
+.christmas-tree,
+.christmas-snow-cap,
+.christmas-scene,
+.christmas-gift {
+  display: none;
+  margin: 0;
+  pointer-events: none;
+}
+
+html[data-theme="noel"] :is(.christmas-snow, .christmas-tree, .christmas-snow-cap, .christmas-scene) {
+  display: block;
+}
+
+.christmas-snow,
+.christmas-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Seul `transform` est animé : le défilement reste sur le compositeur. */
+.christmas-snow-far {
+  position: absolute;
+  inset: -510px 0 0 -170px;
+  opacity: 0.55;
+  background-size: 170px 510px;
+  background-image:
+    radial-gradient(circle at 139px 20px, var(--christmas-flake) 1.3px, transparent 2.1px),
+    radial-gradient(circle at 37px 118px, var(--christmas-flake) 1.4px, transparent 2.2px),
+    radial-gradient(circle at 126px 164px, var(--christmas-flake) 0.9px, transparent 1.7px),
+    radial-gradient(circle at 120px 269px, var(--christmas-flake) 1.3px, transparent 2.1px),
+    radial-gradient(circle at 143px 353px, var(--christmas-flake) 1.1px, transparent 1.9px),
+    radial-gradient(circle at 88px 424px, var(--christmas-flake) 1.0px, transparent 1.8px),
+    radial-gradient(circle at 76px 464px, var(--christmas-flake) 1.3px, transparent 2.1px);
+  animation: christmas-snow-far 18s linear infinite;
+}
+
+@keyframes christmas-snow-far {
+  to { transform: translate3d(170px, 510px, 0); }
+}
+
+.christmas-snow-mid {
+  position: absolute;
+  inset: -690px 0 0 -230px;
+  opacity: 0.75;
+  background-size: 230px 690px;
+  background-image:
+    radial-gradient(circle at 25px 78px, var(--christmas-flake) 2.1px, transparent 2.9px),
+    radial-gradient(circle at 40px 159px, var(--christmas-flake) 2.0px, transparent 2.8px),
+    radial-gradient(circle at 124px 277px, var(--christmas-flake) 1.7px, transparent 2.5px),
+    radial-gradient(circle at 208px 388px, var(--christmas-flake) 2.0px, transparent 2.8px),
+    radial-gradient(circle at 21px 485px, var(--christmas-flake) 2.0px, transparent 2.8px),
+    radial-gradient(circle at 180px 658px, var(--christmas-flake) 1.9px, transparent 2.7px);
+  animation: christmas-snow-mid 15s linear infinite;
+}
+
+@keyframes christmas-snow-mid {
+  to { transform: translate3d(230px, 690px, 0); }
+}
+
+.christmas-snow-near {
+  position: absolute;
+  inset: -775px 0 0 -310px;
+  opacity: 0.9;
+  background-size: 310px 775px;
+  background-image:
+    radial-gradient(circle at 262px 52px, var(--christmas-flake) 3.3px, transparent 4.1px),
+    radial-gradient(circle at 282px 188px, var(--christmas-flake) 3.1px, transparent 3.9px),
+    radial-gradient(circle at 52px 349px, var(--christmas-flake) 2.8px, transparent 3.6px),
+    radial-gradient(circle at 206px 594px, var(--christmas-flake) 2.8px, transparent 3.6px),
+    radial-gradient(circle at 157px 751px, var(--christmas-flake) 2.5px, transparent 3.3px);
+  animation: christmas-snow-near 11s linear infinite;
+}
+
+@keyframes christmas-snow-near {
+  to { transform: translate3d(310px, 775px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="noel"] .christmas-snow {
+    display: none;
+  }
+}
+
+.christmas-tree {
+  position: absolute;
+  aspect-ratio: 5 / 6;
+  background: url("/christmas/tree.svg") center bottom / contain no-repeat;
+}
+
+.christmas-snow-cap {
+  position: absolute;
+  inset: -13px -1px auto;
+  height: 36px;
+  background: url("/christmas/snow-cap.svg") center / 100% 100% no-repeat;
+}
+
+.christmas-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 90px;
+  background-color: var(--color-surface-900);
+  -webkit-mask: url("/christmas/ground.svg") center / 100% 100% no-repeat;
+  mask: url("/christmas/ground.svg") center / 100% 100% no-repeat;
+}
+
+/* ── ACCUEIL ────────────────────────────────────────── */
+
+/* Déborde dans les marges de la page, sans créer de défilement horizontal. */
+.christmas-snow-home {
+  inset: -1rem -1rem auto;
+  height: 30rem;
+}
+
+.christmas-snow-home::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 8rem;
+  background: linear-gradient(transparent, var(--color-surface-100));
+}
+
+.christmas-tree-home {
+  right: 0;
+  bottom: 0;
+  width: min(27%, 340px);
+}
+
+.christmas-tree-banner {
+  right: 0.5rem;
+  bottom: 0;
+  width: 7rem;
+}
+
+@media (min-width: 768px) {
+  .christmas-snow-home {
+    inset: -1.5rem -1.5rem auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .christmas-snow-home {
+    inset: -2rem -2rem auto;
+  }
+}
+
+@media (max-width: 1279px) {
+  html[data-theme="noel"] .christmas-tree-home {
+    display: none;
+  }
+}
+
+/* Sur grand écran, le sapin prend la troisième colonne, vide le reste de l'année. */
+@media (min-width: 1280px) {
+  html[data-theme="noel"] .christmas-tree-banner {
+    display: none;
+  }
+
+  html[data-theme="noel"] .christmas-hero {
+    padding-right: 31%;
+  }
+
+  html[data-theme="noel"] .christmas-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── CONNEXION ──────────────────────────────────────── */
+
+html[data-theme="noel"] .christmas-login {
+  padding-bottom: 9rem;
+}
+
+/* Un flou d'arrière-plan serait recalculé à chaque image sous la neige. */
+html[data-theme="noel"] .christmas-card {
+  background-color: var(--color-surface-900);
+  backdrop-filter: none;
+}
+
+/* ── LIBRE-SERVICE ──────────────────────────────────── */
+
+html[data-theme="noel"] .christmas-gift {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background-color: rgb(31 6 16 / 0.55);
+  animation: christmas-gift-out 0.3s 1.7s ease-in forwards;
+}
+
+.christmas-gift svg {
+  width: min(70vw, 320px);
+  animation: christmas-gift-in 0.25s ease-out;
+}
+
+.christmas-gift path {
+  fill: none;
+  stroke: #ffbd45;
+  stroke-dasharray: 1;
+  animation: christmas-gift-tie 0.3s ease-out both;
+}
+
+@keyframes christmas-gift-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.85); }
+}
+
+@keyframes christmas-gift-tie {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes christmas-gift-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="noel"] .christmas-gift {
+    display: none;
+  }
+}

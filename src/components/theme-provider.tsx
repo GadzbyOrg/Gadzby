@@ -2,20 +2,16 @@
 
 import { useEffect } from "react";
 
-import { THEMES } from "./themes";
+import { refreshTheme } from "./theme-state";
 
-const VALID_KEYS = new Set<string>(THEMES.map((t) => t.key).filter(Boolean));
-
+/**
+ * Le script du <head> a déjà appliqué le thème. On le réapplique ici car React
+ * efface les attributs de <html> s'il reconstruit la page après une erreur
+ * d'hydratation.
+ */
 export function ThemeProvider() {
   useEffect(() => {
-    const theme = localStorage.getItem("gadzby-theme");
-    const mode = localStorage.getItem("gadzby-mode");
-    if (theme && VALID_KEYS.has(theme)) {
-      document.documentElement.setAttribute("data-theme", theme);
-    }
-    if (mode === "light") {
-      document.documentElement.removeAttribute("data-mode");
-    }
+    refreshTheme();
   }, []);
 
   return null;

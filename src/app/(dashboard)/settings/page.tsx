@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
 import { AvatarUpload } from "@/components/avatar-upload";
+import { ChristmasToggle } from "@/components/christmas-toggle";
 import { ThemePicker } from "@/components/theme-picker";
 import { db } from "@/db";
 import { users } from "@/db/schema";
@@ -53,6 +54,7 @@ export default async function SettingsPage() {
 				<h2 className="text-xl font-semibold text-fg mb-6 pb-4 border-b border-border">
 					Apparence
 				</h2>
+				<ChristmasToggle />
 				<ThemePicker />
 			</div>
 

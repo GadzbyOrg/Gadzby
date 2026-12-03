@@ -3,18 +3,19 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { cn } from "@/lib/utils";
+import { selectTheme } from "@/components/theme-state";
 import { THEMES } from "@/components/themes";
+import { useActiveTheme } from "@/components/use-active-theme";
+import { cn } from "@/lib/utils";
 
 export function ModeToggle() {
   const [isDark, setIsDark] = useState(false);
-  const [activeTheme, setActiveTheme] = useState("");
+  const activeTheme = useActiveTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsDark(document.documentElement.getAttribute("data-mode") === "dark");
-    setActiveTheme(localStorage.getItem("gadzby-theme") ?? "");
   }, []);
 
   useEffect(() => {
@@ -39,17 +40,6 @@ export function ModeToggle() {
     }
   }
 
-  function applyTheme(key: string) {
-    if (key) {
-      localStorage.setItem("gadzby-theme", key);
-      document.documentElement.setAttribute("data-theme", key);
-    } else {
-      localStorage.removeItem("gadzby-theme");
-      document.documentElement.removeAttribute("data-theme");
-    }
-    setActiveTheme(key);
-  }
-
   return (
     <div ref={ref} className="relative shrink-0">
       <button
@@ -72,7 +62,7 @@ export function ModeToggle() {
                 key={theme.key || "default"}
                 title={theme.name}
                 aria-label={theme.name}
-                onClick={() => applyTheme(theme.key)}
+                onClick={() => selectTheme(theme.key)}
                 className={cn(
                   "h-6 w-6 rounded-full border-2 transition-transform hover:scale-110",
                   activeTheme === theme.key

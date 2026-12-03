@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { ChristmasTree, SnowCap, Snowfall } from "@/components/christmas-decor";
 import { ExpensesByShopChart } from "@/components/dashboard/ExpensesByShopChart";
 import { ExpensesByWeekdayChart } from "@/components/dashboard/ExpensesByWeekdayChart";
 import { ExpensesOverTimeChart } from "@/components/dashboard/ExpensesOverTimeChart";
@@ -90,8 +91,9 @@ function StatCard({
 
 	if (href) {
 		return (
-			<Link href={href} className="block">
+			<Link href={href} className="relative block">
 				{content}
+				<SnowCap />
 			</Link>
 		);
 	}
@@ -128,41 +130,45 @@ export default async function DashboardPage() {
 
 	return (
 		<div className="space-y-8">
-			<div className="mb-8 flex items-start justify-between">
-				<div>
-					<h2 className="text-2xl font-bold text-fg">Vue d&apos;ensemble</h2>
-					<p className="text-fg-muted">Bienvenue sur Gadzby</p>
+			<div className="christmas-hero relative space-y-8">
+				<Snowfall className="christmas-snow-home" />
+				<ChristmasTree className="christmas-tree-home" />
+				<div className="relative mb-8 flex items-start justify-between">
+					<div>
+						<h2 className="text-2xl font-bold text-fg">Vue d&apos;ensemble</h2>
+						<p className="text-fg-muted">Bienvenue sur Gadzby</p>
+					</div>
+					<Link
+						href="/settings"
+						className="sm:hidden flex items-center gap-1.5 rounded-xl border border-border bg-surface-900 px-3 py-2 text-sm text-fg-muted transition-colors hover:border-accent-500/50 hover:text-fg"
+					>
+						<IconSettings size={18} />
+						<span>Profil</span>
+						<IconChevronRight size={14} className="text-fg-subtle" />
+					</Link>
 				</div>
-				<Link
-					href="/settings"
-					className="sm:hidden flex items-center gap-1.5 rounded-xl border border-border bg-surface-900 px-3 py-2 text-sm text-fg-muted transition-colors hover:border-accent-500/50 hover:text-fg"
-				>
-					<IconSettings size={18} />
-					<span>Profil</span>
-					<IconChevronRight size={14} className="text-fg-subtle" />
-				</Link>
-			</div>
 
-			<RetroBanner campusName={campusName} />
+				<RetroBanner campusName={campusName} />
 
-			<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				<StatCard
-					title="Mon Solde"
-					value={`${stats.balance.toFixed(2)} €`}
-					sub="Disponible"
-					icon={IconWallet}
-					color="bg-blue-500/10 text-blue-500"
-					href="/topup"
-				/>
-				<StatCard
-					title="Dépenses ce mois"
-					value={`${stats.expenses.toFixed(2)} €`}
-					sub="par rapport au mois dernier"
-					trend={stats.percentageChange}
-					icon={IconShoppingBag}
-					color="bg-accent-500/10 text-accent-500"
-					href="/transactions"
-				/>
+				<div className="christmas-stats relative grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+					<StatCard
+						title="Mon Solde"
+						value={`${stats.balance.toFixed(2)} €`}
+						sub="Disponible"
+						icon={IconWallet}
+						color="bg-blue-500/10 text-blue-500"
+						href="/topup"
+					/>
+					<StatCard
+						title="Dépenses ce mois"
+						value={`${stats.expenses.toFixed(2)} €`}
+						sub="par rapport au mois dernier"
+						trend={stats.percentageChange}
+						icon={IconShoppingBag}
+						color="bg-accent-500/10 text-accent-500"
+						href="/transactions"
+					/>
+				</div>
 			</div>
 
 			{/* Shop Shortcuts */}
