@@ -1,0 +1,359 @@
+/*
+ * Habillage du récap, pensé d'abord pour un téléphone tenu d'une main.
+ * Les couleurs suivent le thème de l'app : voir « RÉCAP ANNUEL » dans
+ * `globals.css`.
+ */
+
+[data-retro] {
+	--retro-gutter: 1.25rem;
+	--retro-column: 30rem;
+
+	background-color: var(--recap-base);
+	font-family: var(--font-retro-text), system-ui, sans-serif;
+	font-size: 1.0625rem;
+	line-height: 1.45;
+	overflow-x: clip;
+}
+
+/* ---------- Pages ---------- */
+
+[data-retro] .retro-section {
+	background-color: var(--tone-bg);
+	color: var(--tone-ink);
+	padding-block: 3.5rem;
+	padding-left: max(var(--retro-gutter), env(safe-area-inset-left));
+	padding-right: max(var(--retro-gutter), env(safe-area-inset-right));
+}
+
+[data-retro] .retro-section[data-tone="base"] {
+	--tone-bg: var(--recap-base);
+	--tone-ink: var(--recap-base-ink);
+	--tone-accent: var(--recap-base-accent);
+}
+
+[data-retro] .retro-section[data-tone="accent"] {
+	--tone-bg: var(--recap-accent);
+	--tone-ink: var(--recap-accent-ink);
+	--tone-accent: var(--recap-accent-ink);
+}
+
+[data-retro] .retro-section[data-tone="alt"] {
+	--tone-bg: var(--recap-alt);
+	--tone-ink: var(--recap-alt-ink);
+	--tone-accent: var(--recap-alt-accent);
+}
+
+[data-retro] .retro-section:last-child {
+	padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+}
+
+[data-retro] .retro-column {
+	container-type: inline-size;
+	max-width: var(--retro-column);
+	margin-inline: auto;
+}
+
+/* ---------- Texte ---------- */
+
+[data-retro] :is(.retro-title, .retro-figure, .retro-name) {
+	font-family: var(--font-retro-display), "Arial Narrow", sans-serif;
+	font-weight: 800;
+	overflow-wrap: anywhere;
+	margin: 0;
+}
+
+[data-retro] .retro-title {
+	font-size: 2.125rem;
+	line-height: 1.05;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+/* Le chiffre occupe toute la colonne, quel que soit son nombre de caractères. */
+[data-retro] .retro-figure {
+	font-size: min(calc(100cqi / (var(--chars) * 0.5)), 11rem);
+	line-height: 0.95;
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+	margin-top: 0.5rem;
+}
+
+[data-retro] .retro-note {
+	margin: 0.75rem 0 0;
+	max-width: 36ch;
+}
+
+/* Avant iOS 16, pas d'unités de conteneur : le chiffre garde une taille fixe. */
+@supports not (width: 1cqi) {
+	[data-retro] .retro-figure {
+		font-size: 3.5rem;
+	}
+}
+
+/* Lignes « intitulé … valeur ». */
+[data-retro] .retro-facts {
+	margin: 1.75rem 0 0;
+}
+
+[data-retro] .retro-facts > div {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 0.5rem;
+}
+
+[data-retro] .retro-facts dt {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+[data-retro] .retro-facts dd {
+	margin: 0;
+	flex-shrink: 0;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ouverture ---------- */
+
+[data-retro] .retro-section[data-section="opening"] {
+	display: flex;
+	flex-direction: column;
+	/* La page suivante dépasse en bas : on comprend qu'il faut faire défiler. */
+	min-height: 90vh;
+	min-height: 90svh;
+	padding-top: calc(1rem + env(safe-area-inset-top));
+	padding-bottom: 2rem;
+	overflow: clip;
+}
+
+[data-retro] .retro-section[data-section="opening"] .retro-column {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	width: 100%;
+}
+
+[data-retro] .retro-logo {
+	/* Prend la place laissée par le titre, et sort de l'écran à droite. */
+	flex: 1 1 0;
+	min-height: 6rem;
+	width: 115%;
+	margin: 0.5rem 0 1.5rem 23%;
+	color: var(--tone-accent);
+}
+
+[data-retro] .retro-opening-text .retro-title {
+	font-size: clamp(2.5rem, 13cqi, 4rem);
+	line-height: 0.98;
+}
+
+[data-retro] .retro-close {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	min-height: 2.75rem;
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+
+/* ---------- Produits ---------- */
+
+[data-retro] .retro-bars {
+	list-style: none;
+	margin: 1.75rem 0 0;
+	padding: 0;
+	display: grid;
+	gap: 1rem;
+}
+
+[data-retro] .retro-bars p {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0 0 0.25rem;
+	font-weight: 500;
+}
+
+[data-retro] .retro-bar {
+	display: block;
+	height: 1.5rem;
+	background-color: var(--tone-accent);
+}
+
+/* ---------- Boquettes ---------- */
+
+[data-retro] .retro-shops {
+	list-style: none;
+	margin: 1.5rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	height: 27rem;
+}
+
+[data-retro] .retro-shops li {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	background-color: color-mix(in srgb, var(--tone-ink) 14%, var(--tone-bg));
+}
+
+[data-retro] .retro-shops li:first-child {
+	background-color: var(--tone-accent);
+	color: var(--tone-bg);
+}
+
+[data-retro] .retro-shops .retro-name {
+	min-width: 0;
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+[data-retro] .retro-shops li:first-child .retro-name {
+	font-size: 2.5rem;
+	line-height: 1;
+}
+
+/* ---------- Heures ---------- */
+
+[data-retro] .retro-hours {
+	display: grid;
+	grid-template-columns: repeat(24, minmax(0, 1fr));
+	gap: 2px;
+	align-items: end;
+	height: 13rem;
+	margin-top: 2rem;
+}
+
+[data-retro] .retro-hours span {
+	display: block;
+	min-height: 2px;
+	background-color: var(--tone-ink);
+	opacity: 0.38;
+}
+
+[data-retro] .retro-hours span[data-peak="true"] {
+	opacity: 1;
+	background-color: var(--tone-accent);
+}
+
+[data-retro] .retro-hours-axis {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	margin-top: 0.375rem;
+	font-size: 0.875rem;
+}
+
+/* ---------- Calendrier ---------- */
+
+[data-retro] .retro-calendar {
+	display: grid;
+	gap: 3px;
+	margin: 1.75rem 0 0;
+}
+
+[data-retro] .retro-month {
+	display: grid;
+	grid-template-columns: 2.5rem repeat(31, minmax(0, 1fr));
+	gap: 2px;
+	align-items: center;
+	font-size: 0.8125rem;
+	line-height: 1;
+}
+
+[data-retro] .retro-month i {
+	height: 1.125rem;
+	background-color: var(--tone-accent);
+}
+
+[data-retro] .retro-month i[data-level="0"] {
+	background-color: var(--tone-ink);
+}
+
+[data-retro] .retro-month i[data-best="true"] {
+	background-color: var(--tone-ink);
+}
+
+/* ---------- Classement : une case par personne de la prom'ss ---------- */
+
+[data-retro] .retro-crowd {
+	display: grid;
+	grid-template-columns: repeat(18, minmax(0, 1fr));
+	gap: 4px;
+	margin-top: 1.75rem;
+}
+
+[data-retro] .retro-crowd i {
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background-color: var(--tone-ink);
+	opacity: 0.26;
+}
+
+[data-retro] .retro-crowd i[data-me="true"] {
+	opacity: 1;
+	background-color: var(--tone-accent);
+	transform: scale(1.5);
+}
+
+/* ---------- Partage ---------- */
+
+[data-retro] .retro-card {
+	margin-bottom: 1.5rem;
+	display: grid;
+	place-items: center;
+	width: min(100%, 17rem);
+	aspect-ratio: 9 / 16;
+	margin-top: 1.75rem;
+	background-color: color-mix(in srgb, var(--tone-ink) 12%, var(--tone-bg));
+}
+
+[data-retro] .retro-card img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+[data-retro] .retro-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 3.5rem;
+	margin-top: 0.75rem;
+	border: 2px solid var(--tone-accent);
+	border-radius: 0.375rem;
+	background-color: var(--tone-accent);
+	color: var(--tone-bg);
+	font-size: 1.125rem;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+[data-retro] .retro-button[data-quiet="true"] {
+	background-color: transparent;
+	color: inherit;
+	border-color: currentColor;
+}
+
+[data-retro] .retro-button:active {
+	transform: translateY(1px);
+}
+
+[data-retro] .retro-button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+[data-retro] :is(a, button):focus-visible {
+	outline: 3px solid var(--tone-ink);
+	outline-offset: 3px;
+}

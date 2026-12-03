@@ -39,9 +39,67 @@ async function ensureRateLimitUniqueIndex(): Promise<boolean> {
 	});
 }
 
+/**
+ * Récap annuel : table des instantanés annuels, et index des lectures par période. Les noms
+ * et définitions sont ceux de `src/db/schema`, pour que `drizzle-kit push` n'y
+ * voie aucune différence. L'ordre compte : la table avant son index.
+ */
+const RECAP_OBJECTS = [
+	{
+		name: "retro_snapshots",
+		ddl: `CREATE TABLE IF NOT EXISTS "retro_snapshots" (
+			"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+			"user_id" uuid NOT NULL,
+			"year" integer NOT NULL,
+			"payload" jsonb NOT NULL,
+			"generated_at" timestamp DEFAULT now() NOT NULL,
+			CONSTRAINT "retro_snapshots_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "users"("id")
+		)`,
+	},
+	{
+		name: "idx_retro_user_year",
+		ddl: `CREATE UNIQUE INDEX IF NOT EXISTS "idx_retro_user_year" ON "retro_snapshots" USING btree ("user_id", "year")`,
+	},
+	{
+		name: "idx_tx_target_created",
+		ddl: `CREATE INDEX IF NOT EXISTS "idx_tx_target_created" ON "transactions" USING btree ("target_user_id", "created_at")`,
+	},
+	{
+		name: "idx_tx_shop_created",
+		ddl: `CREATE INDEX IF NOT EXISTS "idx_tx_shop_created" ON "transactions" USING btree ("shop_id", "created_at")`,
+	},
+] as const;
+
+/**
+ * L'existence est vérifiée avant chaque création : `CREATE INDEX IF NOT EXISTS`
+ * verrouille la table même quand l'index est déjà là.
+ */
+async function ensureRecapSchema(): Promise<string[]> {
+	return db.transaction(async (tx) => {
+		await tx.execute(sql`SELECT pg_advisory_xact_lock(${MIGRATION_LOCK_KEY})`);
+
+		const created: string[] = [];
+		for (const { name, ddl } of RECAP_OBJECTS) {
+			const rows = await tx.execute<{ exists: boolean }>(
+				sql`SELECT to_regclass(${`public.${name}`}) IS NOT NULL AS "exists"`,
+			);
+			if (rows[0]?.exists) continue;
+
+			await tx.execute(sql.raw(ddl));
+			created.push(name);
+		}
+		return created;
+	});
+}
+
 export async function runStartupMigrations(): Promise<void> {
-	const created = await ensureRateLimitUniqueIndex();
-	if (created) {
+	const isIndexCreated = await ensureRateLimitUniqueIndex();
+	if (isIndexCreated) {
 		console.info(`[startup-migrations] index ${RATE_LIMIT_INDEX} créé`);
+	}
+
+	const recapObjects = await ensureRecapSchema();
+	if (recapObjects.length > 0) {
+		console.info(`[startup-migrations] récap : ${recapObjects.join(", ")} créé(s)`);
 	}
 }

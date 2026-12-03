@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { doublePrecision,integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { doublePrecision,index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { events } from "./events";
 import { famss } from "./famss";
@@ -60,7 +60,12 @@ export const transactions = pgTable('transactions', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
   description: text('description'), // Ex: "Rechargement Lydia", "Pénalité retard"
   groupId: uuid('group_id'), // For grouping transactions (e.g. Mass Operations)
-});
+}, (t) => [
+  // Toute lecture analytique filtre sur (compte impacté, période) ou
+  // (boquette, période) : dashboard perso, stats boquette, rétro annuelle.
+  index('idx_tx_target_created').on(t.targetUserId, t.createdAt),
+  index('idx_tx_shop_created').on(t.shopId, t.createdAt),
+]);
 
 export const transactionsRelations = relations(transactions, ({ one }) => ({
 	issuer: one(users, { fields: [transactions.issuerId], references: [users.id], relationName: "issuer" }),
