@@ -26,6 +26,21 @@ export function compareVersions(a: string, b: string): number {
 /** Plus récente en premier. À compléter à chaque release (le test vérifie la version de package.json). */
 export const CHANGELOG: readonly Release[] = [
 	{
+		version: "1.9.0",
+		date: "2026-12-03",
+		title: "Récap de l'année",
+		changes: [
+			{
+				kind: "feature",
+				text: "Ton récap de l'année : dépenses, produits et boquettes préférés, heures de passage et profil, avec une image à partager. À retrouver sur l'accueil en décembre, et toute l'année dans l'historique.",
+			},
+			{
+				kind: "feature",
+				text: "Récap de l'année pour chaque boquette, avec export en image, depuis la page Statistiques (réservé aux membres qui ont accès aux statistiques).",
+			},
+		],
+	},
+	{
 		version: "1.8.1",
 		date: "2026-12-01",
 		changes: [

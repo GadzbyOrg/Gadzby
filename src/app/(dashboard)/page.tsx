@@ -27,8 +27,11 @@ import {
 	getEnrolledEvents,
 	getUpcomingPublicEvents,
 } from "@/features/events/actions";
+import { getCampusName } from "@/features/settings/queries";
 import { getShops } from "@/features/shops/actions";
 import { verifySession } from "@/lib/session";
+
+import { RetroBanner } from "./_components/retro-banner";
 
 interface StatCardProps {
 	title: string;
@@ -121,6 +124,7 @@ export default async function DashboardPage() {
 	const topProducts = await getUserTopProducts();
 	const expensesByWeekday = await getUserExpensesByWeekday();
 	const { shops } = await getShops();
+	const campusName = await getCampusName();
 
 	return (
 		<div className="space-y-8">
@@ -138,6 +142,8 @@ export default async function DashboardPage() {
 					<IconChevronRight size={14} className="text-fg-subtle" />
 				</Link>
 			</div>
+
+			<RetroBanner campusName={campusName} />
 
 			<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 				<StatCard

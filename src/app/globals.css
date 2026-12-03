@@ -262,3 +262,41 @@ html[data-theme="rose"][data-mode="dark"] {
   --color-surface-950: #17080f;
   --color-elevated: #3e1a2e;
 }
+
+/* ── RÉCAP ANNUEL ───────────────────────────────────── */
+/* Trois fonds tirés du thème actif. Utilisés par la page du récap, la bannière */
+/* d'accueil et la liste des récaps. */
+
+html {
+  --recap-accent: var(--color-accent-500);
+  --recap-accent-ink: var(--color-accent-950);
+
+  --recap-base: var(--color-surface-100);
+  --recap-base-ink: var(--color-fg);
+  --recap-base-accent: var(--color-accent-700);
+
+  --recap-alt: var(--color-accent-950);
+  --recap-alt-ink: var(--color-accent-200);
+  --recap-alt-accent: var(--color-accent-400);
+}
+
+html[data-mode="dark"] {
+  --recap-base-accent: var(--color-accent-500);
+
+  --recap-alt: var(--color-accent-200);
+  --recap-alt-ink: var(--color-accent-950);
+  --recap-alt-accent: var(--color-accent-700);
+}
+
+/* L'accent 500 de ces deux thèmes est trop sombre pour porter du texte foncé. */
+html[data-theme="galaxy"],
+html[data-theme="rose"] {
+  --recap-accent: var(--color-accent-400);
+}
+
+.gadzby-mark {
+  display: block;
+  background-color: currentColor;
+  -webkit-mask: url("/Gadzby_logo.svg") left center / contain no-repeat;
+  mask: url("/Gadzby_logo.svg") left center / contain no-repeat;
+}
