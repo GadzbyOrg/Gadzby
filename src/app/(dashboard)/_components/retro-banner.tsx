@@ -3,24 +3,14 @@ import Link from "next/link";
 import { GadzbyMark } from "@/components/gadzby-mark";
 import { yearLabel } from "@/features/retro/display";
 
+const DECEMBER = 11;
+
 /**
- * Fenêtre d’affichage : du 1er décembre au 15 janvier. La rétro reste
- * accessible toute l’année depuis l’historique ; cette bannière n’est là que pour
- * la mettre en avant au moment où elle a du sens.
+ * La bannière s'affiche en décembre et disparaît le 1er janvier. Le récap reste
+ * accessible toute l'année depuis l'historique.
  */
-const BANNER_FROM_MONTH = 11; // décembre
-const BANNER_UNTIL_MONTH = 0; // janvier
-const BANNER_UNTIL_DAY = 15;
-
 export function isRetroSeason(now: Date): boolean {
-	const month = now.getMonth();
-	if (month === BANNER_FROM_MONTH) return true;
-	return month === BANNER_UNTIL_MONTH && now.getDate() <= BANNER_UNTIL_DAY;
-}
-
-/** L’année couverte : en janvier, on parle encore de l’année écoulée. */
-export function retroYearFor(now: Date): number {
-	return now.getMonth() === BANNER_UNTIL_MONTH ? now.getFullYear() - 1 : now.getFullYear();
+	return now.getMonth() === DECEMBER;
 }
 
 interface RetroBannerProps {
@@ -31,7 +21,7 @@ interface RetroBannerProps {
 export function RetroBanner({ campusName, now = new Date() }: RetroBannerProps) {
 	if (!isRetroSeason(now)) return null;
 
-	const year = retroYearFor(now);
+	const year = now.getFullYear();
 
 	return (
 		<Link
