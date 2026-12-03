@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./christmas.css";
 
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
@@ -6,6 +7,7 @@ import React from "react";
 
 import { ServiceWorkerUnregister } from "@/components/ServiceWorkerUnregister";
 import { ThemeProvider } from "@/components/theme-provider";
+import { THEME_SCRIPT } from "@/components/theme-state";
 
 export const metadata: Metadata = {
 	title: "Gadzby",
@@ -33,8 +35,9 @@ export default function RootLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<html lang="fr" data-mode="dark">
+		<html lang="fr" data-mode="dark" suppressHydrationWarning>
 			<head>
+				<script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
 				<link rel="preconnect" href="https://fonts.googleapis.com" />
 				<link
 					rel="preconnect"
@@ -42,7 +45,7 @@ export default function RootLayout({
 					crossOrigin="anonymous"
 				/>
 				<link
-					href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,600;1,700&display=swap"
+					href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,600;1,700&family=Grenze+Gotisch:wght@700&display=swap"
 					rel="stylesheet"
 				/>
 			</head>

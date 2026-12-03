@@ -12,6 +12,7 @@ import { useActionState, useEffect } from "react";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { ChristmasScene, SnowCap } from "@/components/christmas-decor";
 import { Button } from "@/components/ui/button";
 import { UserSearch } from "@/components/user-search";
 import { loginAction } from "@/features/auth/actions";
@@ -70,9 +71,10 @@ export function LoginForm({ campusName, motd, hideUserDetails = false }: { campu
 	const [randomNumss] = useState(() => numss_list[Math.floor(Math.random() * numss_list.length)]);
 
 	return (
-		<div className="flex min-h-screen flex-col justify-center bg-surface-950 px-6 py-12 lg:px-8">
+		<div className="christmas-login relative flex min-h-screen flex-col justify-center bg-surface-950 px-6 py-12 lg:px-8">
+			<ChristmasScene />
 			{/* En-tête avec Logo */}
-			<div className="sm:mx-auto sm:w-full sm:max-w-sm">
+			<div className="relative sm:mx-auto sm:w-full sm:max-w-sm">
 				<div className="mx-auto flex h-24 w-24 items-center justify-center">
 					<Image
 						src="/Gadzby_logo.svg"
@@ -87,8 +89,7 @@ export function LoginForm({ campusName, motd, hideUserDetails = false }: { campu
 					Gadzby{" "}
 					{campusName && (
 						<span
-							className="text-accent-400 font-semibold italic"
-							style={{ fontFamily: "'Playfair Display', serif" }}
+							className="campus-name text-accent-400 font-semibold italic"
 						>
 							{campusName}
 						</span>
@@ -99,9 +100,10 @@ export function LoginForm({ campusName, motd, hideUserDetails = false }: { campu
 				</p>
 			</div>
 
-			<div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+			<div className="relative mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
 				{/* Carte de Connexion */}
-				<div className="rounded-xl border border-border bg-surface-900/50 p-8 shadow-2xl backdrop-blur-sm">
+				<div className="christmas-card relative rounded-xl border border-border bg-surface-900/50 p-8 shadow-2xl backdrop-blur-sm">
+					<SnowCap />
 					<form action={action} className="space-y-6">
 						{/* Affichage des Erreurs */}
 						{state?.error && (

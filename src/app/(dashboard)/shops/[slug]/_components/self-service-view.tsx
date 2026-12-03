@@ -4,6 +4,7 @@ import { IconShoppingCart } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { GiftAnimation } from "@/components/christmas-decor";
 import {
 	Dialog,
 	DialogContent,
@@ -65,6 +66,7 @@ export function SelfServiceView({
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<string | null>(null);
 	const [isReviewOpen, setIsReviewOpen] = useState(false);
+	const [purchaseCount, setPurchaseCount] = useState(0);
 	const { toast } = useToast();
 
 	const [paymentSource, setPaymentSource] = useState<"PERSONAL" | "FAMILY">(
@@ -174,6 +176,7 @@ export function SelfServiceView({
 				}
 			} else {
 				setSuccess("Achat effectué avec succès !");
+				setPurchaseCount((count) => count + 1);
 				if (window.innerWidth < 768) {
 					toast({
 						title: "Succès",
@@ -212,6 +215,9 @@ export function SelfServiceView({
 
 	return (
 		<div className="flex flex-col gap-6 pb-40 md:pb-0">
+			{/* La clé relance l'animation à chaque achat */}
+			{purchaseCount > 0 && <GiftAnimation key={purchaseCount} />}
+
 			{/* Desktop Layout: Split Grid */}
 			<div className="hidden md:grid md:grid-cols-2 gap-6 items-start">
 				{/* Left: Product List (Desktop) */}
