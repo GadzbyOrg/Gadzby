@@ -11,8 +11,11 @@ import { users } from "@/db/schema";
 import { publicAction, publicActionNoInput } from "@/lib/actions";
 import { createSession, deleteSession } from "@/lib/session";
 
+import { verifyCredentials } from "./credentials";
+
 const loginSchema = z.object({
-	username: z.string().min(1, "Identifiant requis"),
+	// Mobile keyboards (Gboard) append a space after a suggestion and capitalise the first letter
+	username: z.string().trim().toLowerCase().min(1, "Identifiant requis"),
 	password: z.string().min(6, "Mot de passe trop court"),
 });
 
@@ -38,44 +41,15 @@ const resetPasswordSchema = z
 export const loginAction = publicAction(
 	loginSchema,
 	async (data) => {
-		const { username: rawUsername, password } = data;
-		const username = rawUsername.toLowerCase();
-		console.log("Login attempt for:", username);
+		const result = await verifyCredentials(data.username, data.password);
 
-		const user = await db.query.users.findFirst({
-			where: eq(users.username, username),
-			with: { role: true },
-			columns: {
-				id: true,
-				username: true,
-				passwordHash: true,
-				isAsleep: true,
-				preferredDashboardPath: true,
-			}
-		});
-
-		if (!user) {
-			console.log("User not found:", username);
-			return { error: "Identifiants incorrects" };
+		if (!result.ok) {
+			return result.reason === "DISABLED"
+				? { error: "Votre compte a été désactivé" }
+				: { error: "Identifiants incorrects" };
 		}
 
-		if (!user.passwordHash) {
-			console.log("User has no password hash:", username);
-			return { error: "Identifiants incorrects" };
-		}
-
-		const passwordMatch = await bcrypt.compare(password, user.passwordHash);
-
-		if (!passwordMatch) {
-			console.log("Invalid password for:", username);
-			return { error: "Identifiants incorrects" };
-		}
-
-		if (user.isAsleep) {
-			console.log("User is asleep (inactive):", username);
-			return { error: "Votre compte a été désactivé" };
-		}
-
+		const { user } = result;
 		const roleName = user.role?.name || "USER";
 		const permissions = user.role?.permissions || [];
 
@@ -84,26 +58,31 @@ export const loginAction = publicAction(
 			username: user.username,
 			role: roleName,
 			permissions,
-		})
+		});
 
 		logger.info("User logged in", {
 			id: user.id,
 			username: user.username,
 			role: roleName,
-		})
+		});
 
-		await createSession(user.id, roleName, permissions, user.preferredDashboardPath);
+		await createSession(
+			user.id,
+			roleName,
+			permissions,
+			user.preferredDashboardPath,
+		);
 
-		console.log("Login successful:", username);
 		redirect("/");
 	},
 	{ name: "loginAction" },
 );
 
-export const logoutAction = publicActionNoInput(async () => {
-	await deleteSession();
-	redirect("/login");
-},
+export const logoutAction = publicActionNoInput(
+	async () => {
+		await deleteSession();
+		redirect("/login");
+	},
 	{ name: "logoutAction" },
 );
 
@@ -144,13 +123,13 @@ export const forgotPasswordAction = publicAction(
 			logger.info("Password reset email sent", {
 				email,
 				token,
-			})
+			});
 		} catch (e) {
 			console.error(e);
 			logger.error("Error sending password reset email", {
 				email,
 				error: e,
-			})
+			});
 			return { error: "Erreur lors de l'envoi de l'email" };
 		}
 
@@ -170,7 +149,6 @@ export const resetPasswordAction = publicAction(
 		const user = await db.query.users.findFirst({
 			where: eq(users.resetPasswordToken, token),
 		});
-
 
 		if (!user) {
 			return { error: "Token invalide ou expiré" };
@@ -195,7 +173,7 @@ export const resetPasswordAction = publicAction(
 		logger.info("Password reset successfully", {
 			user: user.id,
 			token,
-		})
+		});
 
 		return {
 			success:

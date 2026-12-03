@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
 import { productCategories, productRestocks,products, shops } from "@/db/schema";
+import { isReservedCategoryName } from "@/features/shops/category-constants";
 import { authenticatedAction } from "@/lib/actions";
 
 import { importProductsBatchSchema } from "./schemas";
@@ -47,7 +48,11 @@ export const importProducts = authenticatedAction(
             const existingCategories = await db.query.productCategories.findMany({
                 where: eq(productCategories.shopId, shop.id)
             });
-            const categoryMap = new Map(existingCategories.map(c => [c.name.toLowerCase().trim(), c.id]));
+            const categoryMap = new Map(
+                existingCategories
+                    .filter(c => !isReservedCategoryName(c.name))
+                    .map(c => [c.name.toLowerCase().trim(), c.id])
+            );
             console.log(`[Import] Found ${existingCategories.length} existing categories`);
 
             // Get existing products map to check for duplicates
@@ -100,7 +105,8 @@ export const importProducts = authenticatedAction(
 
                     // Category handling
                     let categoryId: string;
-                    const sCat = categoryName ? String(categoryName).trim() : "Défaut";
+                    const rawCat = categoryName ? String(categoryName).trim() : "";
+                    const sCat = rawCat && !isReservedCategoryName(rawCat) ? rawCat : "Défaut";
                     const sCatLower = sCat.toLowerCase();
                     
                     if (categoryMap.has(sCatLower)) {
