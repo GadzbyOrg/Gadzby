@@ -50,8 +50,25 @@ describe("runStartupMigrations", () => {
 
 		// Assert
 		const statements = executedSql();
-		expect(statements).toHaveLength(2);
-		expect(statements.some((s) => s.includes("TRUNCATE"))).toBe(false);
+		expect(statements.some((s) => /TRUNCATE|CREATE/.test(s))).toBe(false);
+	});
+
+	test("creates only the missing recap objects, table first", async () => {
+		// Arrange: everything exists except the recap table and its unique index
+		const missing = ["public.retro_snapshots", "public.idx_retro_user_year"];
+		execute.mockImplementation(async (query: SQL) => {
+			const { sql, params } = dialect.sqlToQuery(query);
+			return sql.includes("to_regclass") ? [{ exists: !missing.includes(params[0] as string) }] : [];
+		});
+
+		// Act
+		await runStartupMigrations();
+
+		// Assert
+		const created = executedSql().filter((s) => s.includes("CREATE"));
+		expect(created).toHaveLength(2);
+		expect(created[0]).toContain('CREATE TABLE IF NOT EXISTS "retro_snapshots"');
+		expect(created[1]).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "idx_retro_user_year"');
 	});
 
 	test("propagates database errors to the caller", async () => {
