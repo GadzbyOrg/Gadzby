@@ -2,9 +2,9 @@ import { formatDayLong, hourLabel, weekdayName } from "@/features/retro/format";
 import type { RetroPayload } from "@/features/retro/types";
 import { formatPrice } from "@/lib/utils";
 
-import { type Fact, Facts } from "./facts";
-import { HourBars } from "./hour-bars";
-import { YearHeatmap } from "./year-heatmap";
+import { type Fact, Facts } from "../../../_components/facts";
+import { HourBars } from "../../../_components/hour-bars";
+import { YearHeatmap } from "../../../_components/year-heatmap";
 
 export function HoursSection({ payload }: { payload: RetroPayload }) {
 	const { latest, byHour, peakHour, peakWeekday } = payload.time;

@@ -61,3 +61,10 @@ describe("cadenceLabel", () => {
 		expect(cadenceLabel(730)).toBe("2 commandes par jour");
 	});
 });
+
+describe("formatDayLong, premier du mois", () => {
+	it("writes the first day as an ordinal", () => {
+		expect(formatDayLong("2026-05-01")).toBe("1er mai");
+		expect(formatDayLong("2026-05-21")).toBe("21 mai");
+	});
+});

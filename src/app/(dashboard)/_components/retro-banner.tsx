@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import { GadzbyMark } from "@/components/gadzby-mark";
 import { yearLabel } from "@/features/retro/display";
 
 /**
@@ -11,8 +11,6 @@ import { yearLabel } from "@/features/retro/display";
 const BANNER_FROM_MONTH = 11; // décembre
 const BANNER_UNTIL_MONTH = 0; // janvier
 const BANNER_UNTIL_DAY = 15;
-
-const LOGO_SIZE = 503;
 
 export function isRetroSeason(now: Date): boolean {
 	const month = now.getMonth();
@@ -38,20 +36,13 @@ export function RetroBanner({ campusName, now = new Date() }: RetroBannerProps) 
 	return (
 		<Link
 			href={`/retro/${year}`}
-			className="relative flex min-h-44 flex-col items-start justify-between gap-6 overflow-hidden rounded-xl bg-[#f08c1a] p-5 text-[#0f172a] transition-colors hover:bg-[#f79a30] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-500 sm:p-6"
+			className="relative flex min-h-44 flex-col items-start justify-between gap-6 overflow-hidden rounded-xl bg-(--recap-accent) p-5 text-(--recap-accent-ink) transition-[filter] hover:brightness-105 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-500 sm:p-6"
 		>
-			<Image
-				src="/Gadzby_logo.svg"
-				alt=""
-				width={LOGO_SIZE}
-				height={LOGO_SIZE}
-				unoptimized
-				className="pointer-events-none absolute -right-16 -top-8 size-64 max-w-none"
-			/>
+			<GadzbyMark className="pointer-events-none absolute -right-16 -top-8 size-64 opacity-15" />
 			<span className="relative max-w-[13ch] text-3xl font-extrabold leading-none tracking-tight sm:max-w-none sm:text-4xl">
 				Ton {yearLabel(year, campusName)}
 			</span>
-			<span className="relative flex min-h-11 items-center rounded-md bg-[#0f172a] px-5 font-bold text-white">
+			<span className="relative flex min-h-11 items-center rounded-md bg-(--recap-accent-ink) px-5 font-bold text-(--recap-accent)">
 				Voir mon récap
 			</span>
 		</Link>

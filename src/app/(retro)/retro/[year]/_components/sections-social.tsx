@@ -3,8 +3,8 @@ import { formatDayLong, hourLabel } from "@/features/retro/format";
 import type { RetroPayload } from "@/features/retro/types";
 import { formatPrice } from "@/lib/utils";
 
-import { type Fact, Facts } from "./facts";
-import { Figure } from "./figure";
+import { type Fact, Facts } from "../../../_components/facts";
+import { Figure } from "../../../_components/figure";
 
 const NUMBER = new Intl.NumberFormat("fr-FR");
 const EVENTS_SHOWN = 6;

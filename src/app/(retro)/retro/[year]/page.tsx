@@ -6,7 +6,7 @@ import { getOrCreateRetro } from "@/features/retro/snapshot";
 import { getCampusName } from "@/features/settings/queries";
 import { verifySession } from "@/lib/session";
 
-import { RetroScroller } from "./_components/retro-scroller";
+import { RetroScroller } from "../../_components/retro-scroller";
 import { buildSections } from "./_components/sections";
 
 interface PageProps {

@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 import { buildMonthRows } from "@/features/retro/display";
 import type { RetroDay } from "@/features/retro/types";
 
@@ -14,8 +12,8 @@ const MONTH_LABELS = [
 	"juil.", "août", "sept.", "oct.", "nov.", "déc.",
 ];
 
-/** Part d'accent dans la case. Le niveau 0 a sa propre couleur dans `retro.css`. */
-const LEVEL_MIX = ["0%", "38%", "58%", "78%", "100%"];
+/** Opacité de la case, du jour sans achat au plus chargé. */
+const LEVEL_OPACITY = [0.1, 0.38, 0.58, 0.78, 1];
 
 /** Un mois par ligne, un jour par colonne. */
 export function YearHeatmap({ year, days, bestDate }: YearHeatmapProps) {
@@ -33,7 +31,7 @@ export function YearHeatmap({ year, days, bestDate }: YearHeatmapProps) {
 							key={day.date}
 							data-level={day.level}
 							data-best={day.date === bestDate}
-							style={{ "--level": LEVEL_MIX[day.level] } as CSSProperties}
+							style={{ opacity: LEVEL_OPACITY[day.level] }}
 						/>
 					))}
 				</div>

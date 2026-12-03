@@ -2,6 +2,8 @@ import { groupShops } from "@/features/retro/display";
 import { timesLabel, volumeLabel } from "@/features/retro/format";
 import type { RetroPayload } from "@/features/retro/types";
 
+import { Bars } from "../../../_components/bars";
+
 const SHOPS_SHOWN = 4;
 
 export function TopProductsSection({ payload }: { payload: RetroPayload }) {
@@ -18,17 +20,14 @@ export function TopProductsSection({ payload }: { payload: RetroPayload }) {
 				{isTied ? "Tes achats les plus fréquents" : `${first.name}, ton achat le plus fréquent`}
 			</h2>
 			{volume && <p className="retro-note">{volume} sur l’année.</p>}
-			<ol className="retro-bars">
-				{topProducts.map((product) => (
-					<li key={product.productId}>
-						<p>
-							<span>{product.name}</span>
-							<span className="shrink-0">{timesLabel(product.lines)}</span>
-						</p>
-						<span className="retro-bar" style={{ width: `${(product.lines / first.lines) * 100}%` }} />
-					</li>
-				))}
-			</ol>
+			<Bars
+				rows={topProducts.map(({ lines, name, productId }) => ({
+					key: productId,
+					name,
+					value: lines,
+					label: timesLabel(lines),
+				}))}
+			/>
 			{signatureVariant && (
 				<p className="retro-note">
 					Format le plus commandé : {signatureVariant.name}, {timesLabel(signatureVariant.lines)}.

@@ -1,21 +1,14 @@
 /*
- * Habillage de la rétro, pensé d'abord pour un téléphone tenu d'une main.
- *
- * Les couleurs sont celles du logo Gadzby et ne suivent pas le thème choisi
- * dans l'app : deux captures d'écran partagées doivent se ressembler. Elles
- * sont dupliquées dans `src/features/retro/colors.ts` pour l'image de partage.
+ * Habillage du récap, pensé d'abord pour un téléphone tenu d'une main.
+ * Les couleurs suivent le thème de l'app : voir « RÉCAP ANNUEL » dans
+ * `globals.css`.
  */
 
 [data-retro] {
-	--retro-navy: #0f172a;
-	--retro-orange: #f08c1a;
-	--retro-paper: #e9edf4;
-	--retro-rust: #c2540a;
-
 	--retro-gutter: 1.25rem;
 	--retro-column: 30rem;
 
-	background-color: var(--retro-navy);
+	background-color: var(--recap-base);
 	font-family: var(--font-retro-text), system-ui, sans-serif;
 	font-size: 1.0625rem;
 	line-height: 1.45;
@@ -32,22 +25,22 @@
 	padding-right: max(var(--retro-gutter), env(safe-area-inset-right));
 }
 
-[data-retro] .retro-section[data-tone="navy"] {
-	--tone-bg: var(--retro-navy);
-	--tone-ink: var(--retro-paper);
-	--tone-accent: var(--retro-orange);
+[data-retro] .retro-section[data-tone="base"] {
+	--tone-bg: var(--recap-base);
+	--tone-ink: var(--recap-base-ink);
+	--tone-accent: var(--recap-base-accent);
 }
 
-[data-retro] .retro-section[data-tone="orange"] {
-	--tone-bg: var(--retro-orange);
-	--tone-ink: var(--retro-navy);
-	--tone-accent: var(--retro-navy);
+[data-retro] .retro-section[data-tone="accent"] {
+	--tone-bg: var(--recap-accent);
+	--tone-ink: var(--recap-accent-ink);
+	--tone-accent: var(--recap-accent-ink);
 }
 
-[data-retro] .retro-section[data-tone="paper"] {
-	--tone-bg: var(--retro-paper);
-	--tone-ink: var(--retro-navy);
-	--tone-accent: var(--retro-rust);
+[data-retro] .retro-section[data-tone="alt"] {
+	--tone-bg: var(--recap-alt);
+	--tone-ink: var(--recap-alt-ink);
+	--tone-accent: var(--recap-alt-accent);
 }
 
 [data-retro] .retro-section:last-child {
@@ -90,6 +83,13 @@
 	max-width: 36ch;
 }
 
+/* Avant iOS 16, pas d'unités de conteneur : le chiffre garde une taille fixe. */
+@supports not (width: 1cqi) {
+	[data-retro] .retro-figure {
+		font-size: 3.5rem;
+	}
+}
+
 /* Lignes « intitulé … valeur ». */
 [data-retro] .retro-facts {
 	margin: 1.75rem 0 0;
@@ -121,6 +121,7 @@
 	display: flex;
 	flex-direction: column;
 	/* La page suivante dépasse en bas : on comprend qu'il faut faire défiler. */
+	min-height: 90vh;
 	min-height: 90svh;
 	padding-top: calc(1rem + env(safe-area-inset-top));
 	padding-bottom: 2rem;
@@ -139,10 +140,8 @@
 	flex: 1 1 0;
 	min-height: 6rem;
 	width: 115%;
-	max-width: none;
 	margin: 0.5rem 0 1.5rem 23%;
-	object-fit: contain;
-	object-position: left center;
+	color: var(--tone-accent);
 }
 
 [data-retro] .retro-opening-text .retro-title {
@@ -236,10 +235,12 @@
 [data-retro] .retro-hours span {
 	display: block;
 	min-height: 2px;
-	background-color: color-mix(in srgb, var(--tone-ink) 38%, var(--tone-bg));
+	background-color: var(--tone-ink);
+	opacity: 0.38;
 }
 
 [data-retro] .retro-hours span[data-peak="true"] {
+	opacity: 1;
 	background-color: var(--tone-accent);
 }
 
@@ -269,11 +270,11 @@
 
 [data-retro] .retro-month i {
 	height: 1.125rem;
-	background-color: color-mix(in srgb, var(--tone-accent) var(--level), var(--tone-bg));
+	background-color: var(--tone-accent);
 }
 
 [data-retro] .retro-month i[data-level="0"] {
-	background-color: color-mix(in srgb, var(--tone-ink) 9%, var(--tone-bg));
+	background-color: var(--tone-ink);
 }
 
 [data-retro] .retro-month i[data-best="true"] {
@@ -292,10 +293,12 @@
 [data-retro] .retro-crowd i {
 	aspect-ratio: 1;
 	border-radius: 50%;
-	background-color: color-mix(in srgb, var(--tone-ink) 26%, var(--tone-bg));
+	background-color: var(--tone-ink);
+	opacity: 0.26;
 }
 
 [data-retro] .retro-crowd i[data-me="true"] {
+	opacity: 1;
 	background-color: var(--tone-accent);
 	transform: scale(1.5);
 }

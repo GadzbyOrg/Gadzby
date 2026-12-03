@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { RecapYears } from "@/components/recap-years";
+import { fetchShopRecapYears } from "@/features/retro/shop-queries";
 import {
 	checkTeamMemberAccess,
 	getShopTransactions,
@@ -99,6 +101,7 @@ export default async function ShopTransactionsPage({
 	}
 
 	const { transactions, shop, totalCount } = result;
+	const recapYears = await fetchShopRecapYears(shop.id);
 
 	return (
 		<div className="max-w-7xl mx-auto p-2 sm:p-4 lg:p-6 space-y-6 sm:space-y-8 overflow-x-hidden">
@@ -123,6 +126,12 @@ export default async function ShopTransactionsPage({
 					Aperçu des performances et historique des mouvements de stock.
 				</p>
 			</header>
+
+			<RecapYears
+				years={recapYears}
+				title="Récaps de la boquette"
+				basePath={`/retro/boquette/${slug}`}
+			/>
 
 			<StatisticsCharts slug={slug} />
 

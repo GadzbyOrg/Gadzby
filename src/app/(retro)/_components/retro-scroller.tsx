@@ -1,6 +1,10 @@
 import { closingToneAt, toneAt } from "./palette";
 import { RetroSection } from "./retro-section";
-import type { SectionSpec } from "./sections";
+
+export interface SectionSpec {
+	key: string;
+	node: React.ReactNode;
+}
 
 export function RetroScroller({ sections }: { sections: SectionSpec[] }) {
 	return (

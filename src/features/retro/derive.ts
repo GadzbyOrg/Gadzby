@@ -16,6 +16,11 @@ function daysBetween(from: string, to: string): number {
 	return Math.round((b - a) / MS_PER_DAY);
 }
 
+/** Index de la plus grande valeur ; la première en cas d'égalité. */
+export function peakIndex(counts: readonly number[]): number {
+	return counts.reduce((best, value, i) => (value > counts[best] ? i : best), 0);
+}
+
 export function buildTime(pulses: readonly OrderPulse[]): RetroTime {
 	const byHour = new Array<number>(24).fill(0);
 	const byWeekday = new Array<number>(7).fill(0);
@@ -25,14 +30,11 @@ export function buildTime(pulses: readonly OrderPulse[]): RetroTime {
 		byWeekday[pulse.weekday] += 1;
 	}
 
-	const peak = (counts: readonly number[]) =>
-		counts.reduce((best, value, i) => (value > counts[best] ? i : best), 0);
-
 	return {
 		byHour,
 		byWeekday,
-		peakHour: peak(byHour),
-		peakWeekday: peak(byWeekday),
+		peakHour: peakIndex(byHour),
+		peakWeekday: peakIndex(byWeekday),
 		latest: null,
 	};
 }
@@ -68,7 +70,9 @@ export function buildShops(pulses: readonly OrderPulse[]): RetroShop[] {
 }
 
 /** Jours distincts où au moins un achat a eu lieu, agrégés et triés. */
-export function buildDays(pulses: readonly OrderPulse[]): RetroDay[] {
+export function buildDays(
+	pulses: readonly { day: string; cents: number; orders?: number }[],
+): RetroDay[] {
 	const byDay = new Map<string, RetroDay>();
 
 	for (const pulse of pulses) {
@@ -76,8 +80,8 @@ export function buildDays(pulses: readonly OrderPulse[]): RetroDay[] {
 		byDay.set(
 			pulse.day,
 			existing
-				? { ...existing, cents: existing.cents + pulse.cents, orders: existing.orders + 1 }
-				: { date: pulse.day, cents: pulse.cents, orders: 1 },
+				? { ...existing, cents: existing.cents + pulse.cents, orders: existing.orders + (pulse.orders ?? 1) }
+				: { date: pulse.day, cents: pulse.cents, orders: pulse.orders ?? 1 },
 		);
 	}
 

@@ -3,21 +3,34 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import type { RetroPersona } from "@/features/retro/types";
-
-import { PersonaHeading } from "./section-persona";
 import { useShareCard } from "./use-share-card";
 
 /** L'image se prépare un peu avant d'arriver à l'écran. */
 const PRELOAD_MARGIN = "600px";
 
-export function SharePanel({ year, persona }: { year: number; persona: RetroPersona }) {
-	const ref = useRef<HTMLDivElement>(null);
-	const [isNear, setIsNear] = useState(false);
+/** Le thème n'est connu que du navigateur : l'image doit le recevoir. */
+function readThemeQuery(): string {
+	const { mode, theme } = document.documentElement.dataset;
+	return new URLSearchParams({ theme: theme ?? "", mode: mode ?? "light" }).toString();
+}
 
-	const fileName = `gadzby-retro-${year}.png`;
-	const href = `/api/retro/${year}/card`;
-	const { hasFailed, image } = useShareCard(href, fileName, isNear);
+interface SharePanelProps {
+	/** Route qui génère l'image, sans paramètres. */
+	cardPath: string;
+	fileName: string;
+	alt: string;
+	back: { href: string; label: string };
+	/** Titre affiché au-dessus de l'image. */
+	children: React.ReactNode;
+}
+
+export function SharePanel({ alt, back, cardPath, children, fileName }: SharePanelProps) {
+	const ref = useRef<HTMLDivElement>(null);
+	/** `null` tant que le panneau est loin de l'écran. */
+	const [themeQuery, setThemeQuery] = useState<string | null>(null);
+
+	const href = `${cardPath}?${themeQuery ?? ""}`;
+	const { hasFailed, image } = useShareCard(href, fileName, themeQuery !== null);
 	const canShare = image !== null && navigator.canShare?.({ files: [image.file] }) === true;
 
 	useEffect(() => {
@@ -26,7 +39,7 @@ export function SharePanel({ year, persona }: { year: number; persona: RetroPers
 
 		const observer = new IntersectionObserver(
 			([entry]) => {
-				if (entry.isIntersecting) setIsNear(true);
+				if (entry.isIntersecting) setThemeQuery(readThemeQuery());
 			},
 			{ rootMargin: PRELOAD_MARGIN },
 		);
@@ -47,12 +60,12 @@ export function SharePanel({ year, persona }: { year: number; persona: RetroPers
 
 	return (
 		<div ref={ref}>
-			<PersonaHeading persona={persona} />
+			{children}
 
 			<div className="retro-card">
 				{image ? (
 					// eslint-disable-next-line @next/next/no-img-element -- blob local, rien à optimiser
-					<img src={image.url} alt={`Ton récap ${year} en image`} width={1080} height={1920} />
+					<img src={image.url} alt={alt} width={1080} height={1920} />
 				) : (
 					<span role="status">{hasFailed ? "Image indisponible" : "Préparation…"}</span>
 				)}
@@ -71,8 +84,8 @@ export function SharePanel({ year, persona }: { year: number; persona: RetroPers
 			>
 				Enregistrer l’image
 			</a>
-			<Link href="/" className="retro-close mt-4">
-				Retour à l’accueil
+			<Link href={back.href} className="retro-close mt-4">
+				{back.label}
 			</Link>
 		</div>
 	);

@@ -1,8 +1,8 @@
+import { RecapYears } from "@/components/recap-years";
 import { fetchRetroYears } from "@/features/retro/queries";
 import { getUserTransactionsAction } from "@/features/transactions/actions";
 import { verifySession } from "@/lib/session";
 
-import { RecapYears } from "./_components/recap-years";
 import { TransactionsTableWrapper } from "./_components/transactions-table-wrapper";
 
 export default async function TransactionsPage({

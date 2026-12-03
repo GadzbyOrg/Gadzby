@@ -1,14 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import { GadzbyMark } from "@/components/gadzby-mark";
 import { yearLabel } from "@/features/retro/display";
 import type { RetroPayload } from "@/features/retro/types";
 import { formatPrice } from "@/lib/utils";
 
-import { type Fact, Facts } from "./facts";
-import { Figure } from "./figure";
-
-const LOGO_SIZE = 503;
+import { type Fact, Facts } from "../../../_components/facts";
+import { Figure } from "../../../_components/figure";
 
 interface OpeningSectionProps {
 	payload: RetroPayload;
@@ -23,15 +21,7 @@ export function OpeningSection({ payload, campusName }: OpeningSectionProps) {
 			<Link href="/" className="retro-close">
 				Retour à l’accueil
 			</Link>
-			<Image
-				src="/Gadzby_logo.svg"
-				alt=""
-				width={LOGO_SIZE}
-				height={LOGO_SIZE}
-				priority
-				unoptimized
-				className="retro-logo"
-			/>
+			<GadzbyMark className="retro-logo" />
 			<div className="retro-opening-text">
 				<h1 className="retro-title">
 					{user.bucque || user.prenom}, ton {yearLabel(year, campusName)}

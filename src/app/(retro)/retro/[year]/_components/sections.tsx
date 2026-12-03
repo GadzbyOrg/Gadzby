@@ -1,5 +1,8 @@
 import type { RetroPayload } from "@/features/retro/types";
 
+import type { SectionSpec } from "../../../_components/retro-scroller";
+import { SharePanel } from "../../../_components/share-panel";
+import { PersonaHeading } from "./section-persona";
 import { OpeningSection, TotalSection } from "./sections-identity";
 import { CalendarSection, HoursSection } from "./sections-rhythm";
 import {
@@ -10,15 +13,9 @@ import {
 	TransfersSection,
 } from "./sections-social";
 import { ShopsSection, TopProductsSection } from "./sections-taste";
-import { SharePanel } from "./share-panel";
 
 /** En dessous, un classement désignerait presque nommément les autres. */
 const MIN_COHORT = 5;
-
-export interface SectionSpec {
-	key: string;
-	node: React.ReactNode;
-}
 
 /**
  * Choisit les pages à afficher. Une page sans matière n'existe pas, et une
@@ -42,7 +39,16 @@ export function buildSections(payload: RetroPayload, campusName: string): Sectio
 		{ key: "fams", isShown: isFull && fams !== null && fams.famsTotalCents > 0, node: <FamsSection payload={payload} /> },
 		{ key: "rank", isShown: isFull && rank !== null && rank.cohortSize >= MIN_COHORT, node: <RankSection payload={payload} /> },
 		{ key: "staff", isShown: isFull && staff !== null, node: <StaffSection payload={payload} /> },
-		{ key: "share", isShown: true, node: <SharePanel year={payload.year} persona={payload.persona} /> },
+		{ key: "share", isShown: true, node: (
+			<SharePanel
+				cardPath={`/api/retro/${payload.year}/card`}
+				fileName={`gadzby-retro-${payload.year}.png`}
+				alt={`Ton récap ${payload.year} en image`}
+				back={{ href: "/", label: "Retour à l’accueil" }}
+			>
+				<PersonaHeading persona={payload.persona} />
+			</SharePanel>
+		) },
 	];
 
 	return candidates.filter((c) => c.isShown).map(({ key, node }) => ({ key, node }));

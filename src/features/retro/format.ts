@@ -63,7 +63,8 @@ export function weekdayName(index: number): string {
 export function formatDayLong(isoDate: string): string {
 	const [, month, day] = isoDate.split("-");
 	const monthName = MONTHS[Number(month) - 1];
-	return `${Number(day)} ${monthName}`;
+	const dayNumber = Number(day);
+	return `${dayNumber === 1 ? "1er" : dayNumber} ${monthName}`;
 }
 
 /**

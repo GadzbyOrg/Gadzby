@@ -30,7 +30,7 @@ export function withinYear(column: PgColumn, year: number) {
  * correction : on exclut donc systématiquement `CANCELLED` et `FAILED`, et on
  * traite les remboursements dans leur propre agrégat.
  */
-const validStatus = notInArray(transactions.status, ["CANCELLED", "FAILED"]);
+export const validStatus = notInArray(transactions.status, ["CANCELLED", "FAILED"]);
 
 function purchaseScope(userId: string, year: number) {
 	return and(
