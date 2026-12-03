@@ -1,5 +1,8 @@
+import { fetchRetroYears } from "@/features/retro/queries";
 import { getUserTransactionsAction } from "@/features/transactions/actions";
+import { verifySession } from "@/lib/session";
 
+import { RecapYears } from "./_components/recap-years";
 import { TransactionsTableWrapper } from "./_components/transactions-table-wrapper";
 
 export default async function TransactionsPage({
@@ -11,7 +14,11 @@ export default async function TransactionsPage({
 	const page = Number(params?.page) || 1;
 	const limit = 50;
 
-	const result = await getUserTransactionsAction({ page, limit });
+	const session = await verifySession();
+	const [result, recapYears] = await Promise.all([
+		getUserTransactionsAction({ page, limit }),
+		session ? fetchRetroYears(session.userId) : [],
+	]);
 
 	const transactions = (result as any).error === undefined ? (result as any).transactions || (result as any).data : [];
 
@@ -22,6 +29,8 @@ export default async function TransactionsPage({
 					Historique
 				</h2>
 			</div>
+
+			<RecapYears years={recapYears} />
 
 			<TransactionsTableWrapper transactions={transactions} currentPage={page} />
 		</div>

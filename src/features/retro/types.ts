@@ -9,7 +9,7 @@
  * Tous les montants sont en **centimes entiers**, comme partout dans l'app.
  */
 
-export const RETRO_PAYLOAD_VERSION = 2;
+export const RETRO_PAYLOAD_VERSION = 3;
 
 /** En dessous de ce nombre d'achats sur l'année, on sert la version courte. */
 export const SPARSE_THRESHOLD = 15;
@@ -165,9 +165,8 @@ export type RetroPersonaKey =
 export interface RetroPersona {
 	key: RetroPersonaKey;
 	title: string;
+	/** Ce qui a valu ce titre, dit simplement. */
 	tagline: string;
-	/** Token de couleur de la palette rétro, ex. `--retro-plum`. */
-	color: string;
 }
 
 export interface RetroPayload {

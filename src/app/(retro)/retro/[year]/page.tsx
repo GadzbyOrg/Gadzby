@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { retroYearSchema } from "@/features/retro/schemas";
 import { getOrCreateRetro } from "@/features/retro/snapshot";
+import { getCampusName } from "@/features/settings/queries";
 import { verifySession } from "@/lib/session";
 
 import { RetroScroller } from "./_components/retro-scroller";
@@ -14,7 +15,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const { year } = await params;
-	return { title: `Rétro ${year} — Gadzby` };
+	return { title: `Récap ${year} | Gadzby` };
 }
 
 export default async function RetroPage({ params }: PageProps) {
@@ -24,7 +25,10 @@ export default async function RetroPage({ params }: PageProps) {
 	const parsed = retroYearSchema.safeParse(await params);
 	if (!parsed.success) notFound();
 
-	const payload = await getOrCreateRetro(session.userId, parsed.data.year);
+	const [payload, campusName] = await Promise.all([
+		getOrCreateRetro(session.userId, parsed.data.year),
+		getCampusName(),
+	]);
 
-	return <RetroScroller sections={buildSections(payload)} />;
+	return <RetroScroller sections={buildSections(payload, campusName)} />;
 }

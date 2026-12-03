@@ -1,85 +1,67 @@
-import { cadenceLabel } from "@/features/retro/format";
+import Image from "next/image";
+import Link from "next/link";
+
+import { yearLabel } from "@/features/retro/display";
 import type { RetroPayload } from "@/features/retro/types";
+import { formatPrice } from "@/lib/utils";
 
-import { CountUp } from "./count-up";
-import { Reveal } from "./reveal";
+import { type Fact, Facts } from "./facts";
+import { Figure } from "./figure";
 
-export function OpeningSection({ payload }: { payload: RetroPayload }) {
+const LOGO_SIZE = 503;
+
+interface OpeningSectionProps {
+	payload: RetroPayload;
+	campusName: string;
+}
+
+export function OpeningSection({ payload, campusName }: OpeningSectionProps) {
 	const { user, year } = payload;
 
 	return (
-		<div className="space-y-6">
-			<Reveal>
-				<p className="retro-headline">Salut {user.bucque || user.prenom},</p>
-			</Reveal>
-			<Reveal delay={120}>
-				<p className="retro-display">{year}</p>
-			</Reveal>
-			<Reveal delay={240}>
-				<p className="max-w-prose text-lg opacity-75">
-					Voilà ton année à la boquette. Tout est là, à la pinte près.
-				</p>
-			</Reveal>
-		</div>
+		<>
+			<Link href="/" className="retro-close">
+				Retour à l’accueil
+			</Link>
+			<Image
+				src="/Gadzby_logo.svg"
+				alt=""
+				width={LOGO_SIZE}
+				height={LOGO_SIZE}
+				priority
+				unoptimized
+				className="retro-logo"
+			/>
+			<div className="retro-opening-text">
+				<h1 className="retro-title">
+					{user.bucque || user.prenom}, ton {yearLabel(year, campusName)}
+				</h1>
+			</div>
+		</>
 	);
 }
 
 export function TotalSection({ payload }: { payload: RetroPayload }) {
-	const { totals } = payload;
-	const hasFams = totals.spentFamsCents > 0;
+	const { shops, totals } = payload;
+
+	const facts: Fact[] = [
+		{ label: "Passages en caisse", value: String(totals.orderCount) },
+		{ label: "Articles achetés", value: String(totals.lineCount) },
+		{ label: "Jours avec un achat", value: String(totals.activeDays) },
+		{ label: "Boquettes différentes", value: String(shops.length) },
+		...(totals.spentFamsCents > 0
+			? [{ label: "En plus, sur le compte fam’ss", value: formatPrice(totals.spentFamsCents) }]
+			: []),
+		...(totals.refundedCents > 0
+			? [{ label: "Remboursé", value: formatPrice(totals.refundedCents) }]
+			: []),
+	];
 
 	return (
-		<div className="space-y-8">
-			<Reveal>
-				<p className="retro-display">
-					<CountUp value={totals.spentCents} format="money" />
-				</p>
-			</Reveal>
-			<Reveal delay={150}>
-				<p className="max-w-prose text-lg opacity-75">
-					{hasFams ? (
-						<>
-							C’est ce qui est parti de ton compte perso. Ta fam’ss a couvert{" "}
-							<CountUp value={totals.spentFamsCents} format="money" className="font-semibold" /> de plus.
-						</>
-					) : (
-						<>C’est ce qui est parti de ton compte cette année.</>
-					)}
-				</p>
-			</Reveal>
-			{totals.refundedCents > 0 && (
-				<Reveal delay={260}>
-					<p className="retro-label">
-						Dont <CountUp value={totals.refundedCents} format="money" /> remboursés
-					</p>
-				</Reveal>
-			)}
-		</div>
-	);
-}
-
-export function VolumeSection({ payload }: { payload: RetroPayload }) {
-	const { totals } = payload;
-	const cadence = cadenceLabel(totals.orderCount);
-
-	return (
-		<div className="space-y-8">
-			<Reveal>
-				<p className="retro-display">
-					<CountUp value={totals.orderCount} />
-				</p>
-			</Reveal>
-			<Reveal delay={150}>
-				<p className="retro-headline">
-					passages en caisse{cadence ? <>, soit {cadence}</> : null}.
-				</p>
-			</Reveal>
-			<Reveal delay={260}>
-				<p className="max-w-prose text-lg opacity-75">
-					Répartis sur <strong>{totals.activeDays}</strong> jours différents, pour un total de{" "}
-					<strong>{totals.lineCount}</strong> articles.
-				</p>
-			</Reveal>
-		</div>
+		<>
+			<h2 className="retro-title">Tu as dépensé</h2>
+			<Figure>{formatPrice(totals.spentCents)}</Figure>
+			<Facts facts={facts} />
+		</>
 	);
 }

@@ -2,33 +2,31 @@ import "../globals.css";
 import "./retro.css";
 
 import type { Metadata } from "next";
-import { Archivo, Playfair_Display } from "next/font/google";
+import { Roboto, Roboto_Condensed } from "next/font/google";
 import { redirect } from "next/navigation";
 
 import { verifySession } from "@/lib/session";
 
 /**
- * Deux familles, pas plus : une grotesque resserrée pour le mobilier, et
- * l’italique Playfair pour les chiffres. Chargées via `next/font` afin
- * d’éviter l’aller-retour bloquant du `<link>` du layout racine.
+ * Roboto est la police du logo Gadzby : la version étroite porte les chiffres
+ * et les titres, la version normale le reste.
  */
-const archivo = Archivo({
+const display = Roboto_Condensed({
 	subsets: ["latin"],
-	weight: ["400", "600", "700"],
-	variable: "--font-retro-sans",
+	weight: "800",
+	variable: "--font-retro-display",
 	display: "swap",
 });
 
-const playfair = Playfair_Display({
+const text = Roboto({
 	subsets: ["latin"],
-	weight: ["400", "600"],
-	style: ["italic"],
-	variable: "--font-retro-serif",
+	weight: ["400", "500", "700"],
+	variable: "--font-retro-text",
 	display: "swap",
 });
 
 export const metadata: Metadata = {
-	title: "Rétro — Gadzby",
+	title: "Récap | Gadzby",
 	description: "Ton année à la boquette.",
 };
 
@@ -43,7 +41,7 @@ export default async function RetroLayout({ children }: { children: React.ReactN
 	if (!session) redirect("/login");
 
 	return (
-		<div data-retro className={`${archivo.variable} ${playfair.variable} min-h-svh`}>
+		<div data-retro className={`${display.variable} ${text.variable} min-h-svh`}>
 			{children}
 		</div>
 	);

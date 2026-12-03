@@ -1,138 +1,356 @@
 /*
- * Palette verrouillée de la rétro.
+ * Habillage de la rétro, pensé d'abord pour un téléphone tenu d'une main.
  *
- * L'app propose six thèmes × clair/sombre ; la rétro, elle, doit être
- * identique pour tout le monde — c'est ce qui garantit que la capture d'écran
- * partagée par un utilisateur ressemble à celle de son voisin, et que l'image
- * de partage générée côté serveur corresponde à ce qu'il a vu.
- *
- * Aucun token de `globals.css` n'est utilisé ici : ils changent avec le thème.
+ * Les couleurs sont celles du logo Gadzby et ne suivent pas le thème choisi
+ * dans l'app : deux captures d'écran partagées doivent se ressembler. Elles
+ * sont dupliquées dans `src/features/retro/colors.ts` pour l'image de partage.
  */
 
 [data-retro] {
-	--retro-ink: #0b0a08;
-	--retro-cream: #f5efe1;
-	--retro-amber: #f59e0b;
-	--retro-plum: #3b1e3f;
-	--retro-forest: #12291e;
-	--retro-brique: #8c2f1e;
+	--retro-navy: #0f172a;
+	--retro-orange: #f08c1a;
+	--retro-paper: #e9edf4;
+	--retro-rust: #c2540a;
 
-	--retro-display: clamp(3.25rem, 1rem + 13vw, 10rem);
-	--retro-headline: clamp(1.75rem, 1rem + 3.5vw, 3.5rem);
-	--retro-label: clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem);
+	--retro-gutter: 1.25rem;
+	--retro-column: 30rem;
 
-	--retro-ease: cubic-bezier(0.16, 1, 0.3, 1);
-	--retro-dur: 600ms;
-
-	--retro-gutter: clamp(1rem, 0.5rem + 3vw, 5rem);
-
-	background-color: var(--retro-ink);
-	color: var(--retro-cream);
-	font-family: var(--font-retro-sans), system-ui, sans-serif;
+	background-color: var(--retro-navy);
+	font-family: var(--font-retro-text), system-ui, sans-serif;
+	font-size: 1.0625rem;
+	line-height: 1.45;
+	overflow-x: clip;
 }
 
-/* Chiffres et lignes de titre : l'italique Playfair, déjà chargée par le layout racine. */
-[data-retro] .retro-display {
-	font-family: var(--font-retro-serif), "Playfair Display", serif;
-	font-style: italic;
-	font-weight: 600;
-	font-size: var(--retro-display);
-	line-height: 0.86;
-	letter-spacing: -0.03em;
-	font-variant-numeric: tabular-nums;
-	text-wrap: balance;
-}
-
-[data-retro] .retro-headline {
-	font-family: var(--font-retro-serif), "Playfair Display", serif;
-	font-style: italic;
-	font-weight: 400;
-	font-size: var(--retro-headline);
-	line-height: 1.02;
-	letter-spacing: -0.02em;
-	text-wrap: balance;
-}
-
-/* Mobilier éditorial : intertitres, numérotation, légendes. */
-[data-retro] .retro-label {
-	font-size: var(--retro-label);
-	font-weight: 600;
-	letter-spacing: 0.22em;
-	text-transform: uppercase;
-	opacity: 0.62;
-}
-
-[data-retro] .retro-rule {
-	border: 0;
-	border-top: 1px solid currentColor;
-	opacity: 0.22;
-}
-
-/*
- * Grain : une seule couche fixe en overlay. C'est elle qui empêche les aplats
- * de couleur de ressembler à un template, pour un coût d'un seul élément.
- */
-[data-retro] .retro-grain {
-	position: fixed;
-	inset: 0;
-	z-index: 50;
-	pointer-events: none;
-	mix-blend-mode: overlay;
-	opacity: 0.16;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/*
- * Le fond plein écran dont la couleur est interpolée au fil du défilement.
- *
- * Il doit peindre AU-DESSUS du fond d'encre de `[data-retro]`, qui ne sert que
- * de filet de sécurité avant l'hydratation : un `z-index` négatif le ferait
- * passer derrière, et toutes les sections resteraient noires.
- */
-[data-retro] .retro-field {
-	position: fixed;
-	inset: 0;
-	z-index: 0;
-	transition: background-color var(--retro-dur) var(--retro-ease);
-}
-
-[data-retro] main {
-	position: relative;
-	z-index: 1;
-}
+/* ---------- Pages ---------- */
 
 [data-retro] .retro-section {
-	min-height: 100svh;
-	padding-block: clamp(4rem, 3rem + 6vw, 9rem);
-	padding-inline: var(--retro-gutter);
+	background-color: var(--tone-bg);
+	color: var(--tone-ink);
+	padding-block: 3.5rem;
+	padding-left: max(var(--retro-gutter), env(safe-area-inset-left));
+	padding-right: max(var(--retro-gutter), env(safe-area-inset-right));
+}
+
+[data-retro] .retro-section[data-tone="navy"] {
+	--tone-bg: var(--retro-navy);
+	--tone-ink: var(--retro-paper);
+	--tone-accent: var(--retro-orange);
+}
+
+[data-retro] .retro-section[data-tone="orange"] {
+	--tone-bg: var(--retro-orange);
+	--tone-ink: var(--retro-navy);
+	--tone-accent: var(--retro-navy);
+}
+
+[data-retro] .retro-section[data-tone="paper"] {
+	--tone-bg: var(--retro-paper);
+	--tone-ink: var(--retro-navy);
+	--tone-accent: var(--retro-rust);
+}
+
+[data-retro] .retro-section:last-child {
+	padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+}
+
+[data-retro] .retro-column {
+	container-type: inline-size;
+	max-width: var(--retro-column);
+	margin-inline: auto;
+}
+
+/* ---------- Texte ---------- */
+
+[data-retro] :is(.retro-title, .retro-figure, .retro-name) {
+	font-family: var(--font-retro-display), "Arial Narrow", sans-serif;
+	font-weight: 800;
+	overflow-wrap: anywhere;
+	margin: 0;
+}
+
+[data-retro] .retro-title {
+	font-size: 2.125rem;
+	line-height: 1.05;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+/* Le chiffre occupe toute la colonne, quel que soit son nombre de caractères. */
+[data-retro] .retro-figure {
+	font-size: min(calc(100cqi / (var(--chars) * 0.5)), 11rem);
+	line-height: 0.95;
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+	margin-top: 0.5rem;
+}
+
+[data-retro] .retro-note {
+	margin: 0.75rem 0 0;
+	max-width: 36ch;
+}
+
+/* Lignes « intitulé … valeur ». */
+[data-retro] .retro-facts {
+	margin: 1.75rem 0 0;
+}
+
+[data-retro] .retro-facts > div {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 0.5rem;
+}
+
+[data-retro] .retro-facts dt {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+[data-retro] .retro-facts dd {
+	margin: 0;
+	flex-shrink: 0;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ouverture ---------- */
+
+[data-retro] .retro-section[data-section="opening"] {
 	display: flex;
 	flex-direction: column;
+	/* La page suivante dépasse en bas : on comprend qu'il faut faire défiler. */
+	min-height: 90svh;
+	padding-top: calc(1rem + env(safe-area-inset-top));
+	padding-bottom: 2rem;
+	overflow: clip;
+}
+
+[data-retro] .retro-section[data-section="opening"] .retro-column {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	width: 100%;
+}
+
+[data-retro] .retro-logo {
+	/* Prend la place laissée par le titre, et sort de l'écran à droite. */
+	flex: 1 1 0;
+	min-height: 6rem;
+	width: 115%;
+	max-width: none;
+	margin: 0.5rem 0 1.5rem 23%;
+	object-fit: contain;
+	object-position: left center;
+}
+
+[data-retro] .retro-opening-text .retro-title {
+	font-size: clamp(2.5rem, 13cqi, 4rem);
+	line-height: 0.98;
+}
+
+[data-retro] .retro-close {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	min-height: 2.75rem;
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+
+/* ---------- Produits ---------- */
+
+[data-retro] .retro-bars {
+	list-style: none;
+	margin: 1.75rem 0 0;
+	padding: 0;
+	display: grid;
+	gap: 1rem;
+}
+
+[data-retro] .retro-bars p {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0 0 0.25rem;
+	font-weight: 500;
+}
+
+[data-retro] .retro-bar {
+	display: block;
+	height: 1.5rem;
+	background-color: var(--tone-accent);
+}
+
+/* ---------- Boquettes ---------- */
+
+[data-retro] .retro-shops {
+	list-style: none;
+	margin: 1.5rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	height: 27rem;
+}
+
+[data-retro] .retro-shops li {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	background-color: color-mix(in srgb, var(--tone-ink) 14%, var(--tone-bg));
+}
+
+[data-retro] .retro-shops li:first-child {
+	background-color: var(--tone-accent);
+	color: var(--tone-bg);
+}
+
+[data-retro] .retro-shops .retro-name {
+	min-width: 0;
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+[data-retro] .retro-shops li:first-child .retro-name {
+	font-size: 2.5rem;
+	line-height: 1;
+}
+
+/* ---------- Heures ---------- */
+
+[data-retro] .retro-hours {
+	display: grid;
+	grid-template-columns: repeat(24, minmax(0, 1fr));
+	gap: 2px;
+	align-items: end;
+	height: 13rem;
+	margin-top: 2rem;
+}
+
+[data-retro] .retro-hours span {
+	display: block;
+	min-height: 2px;
+	background-color: color-mix(in srgb, var(--tone-ink) 38%, var(--tone-bg));
+}
+
+[data-retro] .retro-hours span[data-peak="true"] {
+	background-color: var(--tone-accent);
+}
+
+[data-retro] .retro-hours-axis {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	margin-top: 0.375rem;
+	font-size: 0.875rem;
+}
+
+/* ---------- Calendrier ---------- */
+
+[data-retro] .retro-calendar {
+	display: grid;
+	gap: 3px;
+	margin: 1.75rem 0 0;
+}
+
+[data-retro] .retro-month {
+	display: grid;
+	grid-template-columns: 2.5rem repeat(31, minmax(0, 1fr));
+	gap: 2px;
+	align-items: center;
+	font-size: 0.8125rem;
+	line-height: 1;
+}
+
+[data-retro] .retro-month i {
+	height: 1.125rem;
+	background-color: color-mix(in srgb, var(--tone-accent) var(--level), var(--tone-bg));
+}
+
+[data-retro] .retro-month i[data-level="0"] {
+	background-color: color-mix(in srgb, var(--tone-ink) 9%, var(--tone-bg));
+}
+
+[data-retro] .retro-month i[data-best="true"] {
+	background-color: var(--tone-ink);
+}
+
+/* ---------- Classement : une case par personne de la prom'ss ---------- */
+
+[data-retro] .retro-crowd {
+	display: grid;
+	grid-template-columns: repeat(18, minmax(0, 1fr));
+	gap: 4px;
+	margin-top: 1.75rem;
+}
+
+[data-retro] .retro-crowd i {
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background-color: color-mix(in srgb, var(--tone-ink) 26%, var(--tone-bg));
+}
+
+[data-retro] .retro-crowd i[data-me="true"] {
+	background-color: var(--tone-accent);
+	transform: scale(1.5);
+}
+
+/* ---------- Partage ---------- */
+
+[data-retro] .retro-card {
+	margin-bottom: 1.5rem;
+	display: grid;
+	place-items: center;
+	width: min(100%, 17rem);
+	aspect-ratio: 9 / 16;
+	margin-top: 1.75rem;
+	background-color: color-mix(in srgb, var(--tone-ink) 12%, var(--tone-bg));
+}
+
+[data-retro] .retro-card img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+[data-retro] .retro-button {
+	display: flex;
+	align-items: center;
 	justify-content: center;
+	width: 100%;
+	min-height: 3.5rem;
+	margin-top: 0.75rem;
+	border: 2px solid var(--tone-accent);
+	border-radius: 0.375rem;
+	background-color: var(--tone-accent);
+	color: var(--tone-bg);
+	font-size: 1.125rem;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
 }
 
-/* Le masque d'apparition du texte : clip-path, jamais une propriété de flux. */
-[data-retro] .retro-mask {
-	clip-path: inset(0 0 100% 0);
-	transition:
-		clip-path var(--retro-dur) var(--retro-ease),
-		opacity var(--retro-dur) var(--retro-ease);
-	opacity: 0;
+[data-retro] .retro-button[data-quiet="true"] {
+	background-color: transparent;
+	color: inherit;
+	border-color: currentColor;
 }
 
-[data-retro] .retro-mask[data-shown="true"] {
-	clip-path: inset(0 0 0 0);
-	opacity: 1;
+[data-retro] .retro-button:active {
+	transform: translateY(1px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-	[data-retro] .retro-field {
-		transition: none;
-	}
+[data-retro] .retro-button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
 
-	[data-retro] .retro-mask,
-	[data-retro] .retro-mask[data-shown="true"] {
-		clip-path: none;
-		opacity: 1;
-		transition: none;
-	}
+[data-retro] :is(a, button):focus-visible {
+	outline: 3px solid var(--tone-ink);
+	outline-offset: 3px;
 }

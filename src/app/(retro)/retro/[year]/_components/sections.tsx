@@ -1,17 +1,7 @@
 import type { RetroPayload } from "@/features/retro/types";
 
-import type { RetroShade } from "./palette";
-import { PersonaSection } from "./section-persona";
-import {
-	OpeningSection,
-	TotalSection,
-	VolumeSection,
-} from "./sections-identity";
-import {
-	BestDaySection,
-	CalendarSection,
-	HoursSection,
-} from "./sections-rhythm";
+import { OpeningSection, TotalSection } from "./sections-identity";
+import { CalendarSection, HoursSection } from "./sections-rhythm";
 import {
 	EventsSection,
 	FamsSection,
@@ -19,85 +9,41 @@ import {
 	StaffSection,
 	TransfersSection,
 } from "./sections-social";
-import {
-	ShopsSection,
-	SignatureSection,
-	TopProductsSection,
-	VariantSection,
-} from "./sections-taste";
+import { ShopsSection, TopProductsSection } from "./sections-taste";
 import { SharePanel } from "./share-panel";
+
+/** En dessous, un classement désignerait presque nommément les autres. */
+const MIN_COHORT = 5;
 
 export interface SectionSpec {
 	key: string;
-	label: string;
-	shade: RetroShade;
 	node: React.ReactNode;
 }
 
 /**
- * Construit le récit : ouverture, identité, habitudes, mémoire, social, verdict.
- *
- * Les conditions d’affichage sont décidées ici plutôt que dans chaque section,
- * pour que la numérotation « 03 / 14 » reste juste : une section qui se
- * retirerait elle-même laisserait un trou dans le compte.
+ * Choisit les pages à afficher. Une page sans matière n'existe pas, et une
+ * année trop courte se limite à l'essentiel.
  */
-export function buildSections(payload: RetroPayload): SectionSpec[] {
-	const candidates: (SectionSpec | null)[] = [
-		{ key: "opening", label: "Ouverture", shade: "ink", node: <OpeningSection payload={payload} /> },
-		{ key: "total", label: "Le total", shade: "amber", node: <TotalSection payload={payload} /> },
+export function buildSections(payload: RetroPayload, campusName: string): SectionSpec[] {
+	const { calendar, events, fams, rank, shops, social, staff, topProducts } = payload;
+	const isFull = !payload.isSparse;
+	// Un classement où tout est à « 1 fois » ne classe rien.
+	const hasRepeatPurchase = (topProducts[0]?.lines ?? 0) > 1;
+
+	const candidates: (SectionSpec & { isShown: boolean })[] = [
+		{ key: "opening", isShown: true, node: <OpeningSection payload={payload} campusName={campusName} /> },
+		{ key: "total", isShown: true, node: <TotalSection payload={payload} /> },
+		{ key: "products", isShown: hasRepeatPurchase, node: <TopProductsSection payload={payload} /> },
+		{ key: "shops", isShown: isFull && shops.length > 1, node: <ShopsSection payload={payload} /> },
+		{ key: "hours", isShown: isFull, node: <HoursSection payload={payload} /> },
+		{ key: "calendar", isShown: isFull && calendar.days.length > 0, node: <CalendarSection payload={payload} /> },
+		{ key: "events", isShown: isFull && events.count > 0, node: <EventsSection payload={payload} /> },
+		{ key: "transfers", isShown: isFull && social.transferCount > 0, node: <TransfersSection payload={payload} /> },
+		{ key: "fams", isShown: isFull && fams !== null && fams.famsTotalCents > 0, node: <FamsSection payload={payload} /> },
+		{ key: "rank", isShown: isFull && rank !== null && rank.cohortSize >= MIN_COHORT, node: <RankSection payload={payload} /> },
+		{ key: "staff", isShown: isFull && staff !== null, node: <StaffSection payload={payload} /> },
+		{ key: "share", isShown: true, node: <SharePanel year={payload.year} persona={payload.persona} /> },
 	];
 
-	if (payload.isSparse) {
-		// Trop peu de données pour un récit : on garde l’essentiel et on assume
-		// la brièveté plutôt que d’afficher des cases vides.
-		candidates.push(
-			payload.topProducts.length > 0
-				? { key: "signature", label: "Ton produit", shade: "plum", node: <SignatureSection payload={payload} /> }
-				: null,
-			{ key: "persona", label: "Ton énergie", shade: "ink", node: <PersonaSection payload={payload} /> },
-			{ key: "share", label: "Partage", shade: "cream", node: <SharePanel year={payload.year} /> },
-		);
-
-		return candidates.filter((section): section is SectionSpec => section !== null);
-	}
-
-	candidates.push(
-		{ key: "volume", label: "Le volume", shade: "ink", node: <VolumeSection payload={payload} /> },
-		payload.topProducts.length > 0
-			? { key: "signature", label: "Ton produit signature", shade: "plum", node: <SignatureSection payload={payload} /> }
-			: null,
-		payload.signatureVariant
-			? { key: "variant", label: "Ton format", shade: "ink", node: <VariantSection payload={payload} /> }
-			: null,
-		payload.topProducts.length >= 2
-			? { key: "top", label: "Ton top 5", shade: "cream", node: <TopProductsSection payload={payload} /> }
-			: null,
-		payload.shops.length > 0
-			? { key: "shops", label: "Tes boquettes", shade: "forest", node: <ShopsSection payload={payload} /> }
-			: null,
-		{ key: "hours", label: "Ton heure", shade: "ink", node: <HoursSection payload={payload} /> },
-		{ key: "calendar", label: "L’année en cases", shade: "plum", node: <CalendarSection payload={payload} /> },
-		payload.calendar.bestDay
-			? { key: "bestday", label: "Le jour record", shade: "brique", node: <BestDaySection payload={payload} /> }
-			: null,
-		payload.events.count > 0
-			? { key: "events", label: "Les manips", shade: "forest", node: <EventsSection payload={payload} /> }
-			: null,
-		payload.social.transferCount > 0
-			? { key: "transfers", label: "Les virements", shade: "ink", node: <TransfersSection payload={payload} /> }
-			: null,
-		payload.fams && payload.fams.famsTotalCents > 0
-			? { key: "fams", label: "La fam’ss", shade: "plum", node: <FamsSection payload={payload} /> }
-			: null,
-		payload.rank && payload.rank.cohortSize >= 5
-			? { key: "rank", label: "Ton rang", shade: "amber", node: <RankSection payload={payload} /> }
-			: null,
-		payload.staff
-			? { key: "staff", label: "Derrière le bar", shade: "brique", node: <StaffSection payload={payload} /> }
-			: null,
-		{ key: "persona", label: "Ton énergie", shade: "ink", node: <PersonaSection payload={payload} /> },
-		{ key: "share", label: "Partage", shade: "cream", node: <SharePanel year={payload.year} /> },
-	);
-
-	return candidates.filter((section): section is SectionSpec => section !== null);
+	return candidates.filter((c) => c.isShown).map(({ key, node }) => ({ key, node }));
 }

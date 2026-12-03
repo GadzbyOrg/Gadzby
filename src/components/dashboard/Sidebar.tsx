@@ -45,7 +45,6 @@ const getNavStructure = (): NavGroup[] => [
 			{ label: "Tableau de bord", url: "/" },
 			{ label: "Historique", url: "/transactions" },
 			{ label: "Mes fam'ss", url: "/famss" },
-			{ label: "Ma rétro", url: `/retro/${new Date().getFullYear()}` },
 			{ type: "separator" },
 			{ label: "Virement", url: "/transfer" },
 			{ label: "Recharger", url: "/topup" },

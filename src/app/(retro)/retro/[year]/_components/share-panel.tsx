@@ -1,54 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Reveal } from "./reveal";
+import type { RetroPersona } from "@/features/retro/types";
 
-/**
- * Beaucoup publieront cette carte telle quelle : le montant annuel dépensé au
- * bar n’a pas à partir sur Instagram sans que son propriétaire l’ait décidé.
- * D’où la bascule, côté serveur, plutôt qu’un simple floutage CSS.
- */
-export function SharePanel({ year }: { year: number }) {
-	const [hideAmounts, setHideAmounts] = useState(false);
-	const href = `/api/retro/${year}/card${hideAmounts ? "?hideAmounts=1" : ""}`;
+import { PersonaHeading } from "./section-persona";
+import { useShareCard } from "./use-share-card";
+
+/** L'image se prépare un peu avant d'arriver à l'écran. */
+const PRELOAD_MARGIN = "600px";
+
+export function SharePanel({ year, persona }: { year: number; persona: RetroPersona }) {
+	const ref = useRef<HTMLDivElement>(null);
+	const [isNear, setIsNear] = useState(false);
+
+	const fileName = `gadzby-retro-${year}.png`;
+	const href = `/api/retro/${year}/card`;
+	const { hasFailed, image } = useShareCard(href, fileName, isNear);
+	const canShare = image !== null && navigator.canShare?.({ files: [image.file] }) === true;
+
+	useEffect(() => {
+		const node = ref.current;
+		if (!node) return;
+
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (entry.isIntersecting) setIsNear(true);
+			},
+			{ rootMargin: PRELOAD_MARGIN },
+		);
+		observer.observe(node);
+		return () => observer.disconnect();
+	}, []);
+
+	const share = async () => {
+		if (!image) return;
+		try {
+			await navigator.share({ files: [image.file] });
+		} catch (error) {
+			// Fermer la feuille de partage n'est pas une erreur.
+			if (error instanceof DOMException && error.name === "AbortError") return;
+			window.open(image.url, "_blank");
+		}
+	};
 
 	return (
-		<div className="space-y-8">
-			<Reveal>
-				<p className="retro-headline">Garde-la.</p>
-			</Reveal>
+		<div ref={ref}>
+			<PersonaHeading persona={persona} />
 
-			<Reveal delay={150}>
-				<label className="flex w-fit cursor-pointer items-center gap-3 text-lg">
-					<input
-						type="checkbox"
-						checked={hideAmounts}
-						onChange={(event) => setHideAmounts(event.target.checked)}
-						className="size-5 accent-current"
-					/>
-					Masquer les montants sur l’image
-				</label>
-			</Reveal>
+			<div className="retro-card">
+				{image ? (
+					// eslint-disable-next-line @next/next/no-img-element -- blob local, rien à optimiser
+					<img src={image.url} alt={`Ton récap ${year} en image`} width={1080} height={1920} />
+				) : (
+					<span role="status">{hasFailed ? "Image indisponible" : "Préparation…"}</span>
+				)}
+			</div>
 
-			<Reveal delay={260}>
-				<div className="flex flex-wrap gap-4">
-					<a
-						href={href}
-						download={`gadzby-retro-${year}.png`}
-						className="rounded-full border-2 border-current px-7 py-3 text-lg font-semibold transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-					>
-						Télécharger ma carte
-					</a>
-					<Link
-						href="/"
-						className="rounded-full px-7 py-3 text-lg font-semibold underline decoration-current/40 underline-offset-8 transition-opacity duration-200 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-					>
-						Retour à Gadzby
-					</Link>
-				</div>
-			</Reveal>
+			{canShare && (
+				<button type="button" className="retro-button" onClick={share}>
+					Partager
+				</button>
+			)}
+			<a
+				href={image?.url ?? href}
+				download={fileName}
+				className="retro-button"
+				data-quiet={canShare}
+			>
+				Enregistrer l’image
+			</a>
+			<Link href="/" className="retro-close mt-4">
+				Retour à l’accueil
+			</Link>
 		</div>
 	);
 }

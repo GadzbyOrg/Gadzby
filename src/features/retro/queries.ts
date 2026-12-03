@@ -6,6 +6,8 @@ import type { PgColumn } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { products, productVariants, shops, transactions, users } from "@/db/schema";
 
+import { FIRST_RETRO_YEAR } from "./schemas";
+
 /**
  * Bornes de l'année civile, calculées par la base.
  *
@@ -37,6 +39,26 @@ function purchaseScope(userId: string, year: number) {
 		validStatus,
 		withinYear(transactions.createdAt, year),
 	);
+}
+
+/** Années où l'utilisateur a acheté quelque chose, de la plus récente à la plus ancienne. */
+export async function fetchRetroYears(userId: string): Promise<number[]> {
+	const year = sql<number>`extract(year from ${transactions.createdAt})::int`;
+
+	const rows = await db
+		.selectDistinct({ year })
+		.from(transactions)
+		.where(
+			and(
+				eq(transactions.targetUserId, userId),
+				eq(transactions.type, "PURCHASE"),
+				validStatus,
+				gte(transactions.createdAt, sql`make_date(${FIRST_RETRO_YEAR}::int, 1, 1)`),
+			),
+		)
+		.orderBy(desc(year));
+
+	return rows.map((row) => Number(row.year));
 }
 
 export interface OrderPulse {

@@ -8,7 +8,8 @@ export const retroYearSchema = z.object({
 		.number()
 		.int()
 		.min(FIRST_RETRO_YEAR, "Année hors période")
-		.max(new Date().getFullYear(), "Année hors période"),
+		// Évalué à chaque appel : le serveur peut tourner au-delà du 31 décembre.
+		.refine((year) => year <= new Date().getFullYear(), "Année hors période"),
 });
 
 export type RetroYearInput = z.infer<typeof retroYearSchema>;

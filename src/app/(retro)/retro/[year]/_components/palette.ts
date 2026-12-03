@@ -1,17 +1,15 @@
-/**
- * Fonds successifs de la rétro et encre associée.
- *
- * Le couple est fixé ici plutôt que choisi au cas par cas : c'est ce qui
- * garantit le contraste sur chaque panneau, y compris sur les deux fonds
- * clairs où l'encre doit basculer.
- */
-export type RetroShade = "ink" | "amber" | "plum" | "forest" | "brique" | "cream";
+/** Les trois fonds de la rétro. Encre et accent associés : voir `retro.css`. */
+export const TONES = ["navy", "orange", "paper"] as const;
 
-export const SHADES: Record<RetroShade, { background: string; ink: string }> = {
-	ink: { background: "var(--retro-ink)", ink: "var(--retro-cream)" },
-	amber: { background: "var(--retro-amber)", ink: "var(--retro-ink)" },
-	plum: { background: "var(--retro-plum)", ink: "var(--retro-cream)" },
-	forest: { background: "var(--retro-forest)", ink: "var(--retro-cream)" },
-	brique: { background: "var(--retro-brique)", ink: "var(--retro-cream)" },
-	cream: { background: "var(--retro-cream)", ink: "var(--retro-ink)" },
-};
+export type RetroTone = (typeof TONES)[number];
+
+/** Les fonds tournent dans l'ordre : deux pages voisines diffèrent toujours. */
+export function toneAt(index: number): RetroTone {
+	return TONES[index % TONES.length];
+}
+
+/** L'image de partage est bleu nuit : sur le même fond, ses bords disparaîtraient. */
+export function closingToneAt(index: number): RetroTone {
+	const tone = toneAt(index);
+	return tone === "navy" ? "orange" : tone;
+}
