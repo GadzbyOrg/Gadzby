@@ -26,6 +26,21 @@ export function compareVersions(a: string, b: string): number {
 /** Plus récente en premier. À compléter à chaque release (le test vérifie la version de package.json). */
 export const CHANGELOG: readonly Release[] = [
 	{
+		version: "1.9.1",
+		date: "2026-12-03",
+		title: "Thème de Noël",
+		changes: [
+			{
+				kind: "feature",
+				text: "Gadzby passe aux couleurs de Noël du 1er au 24 décembre, avec de la neige, un sapin et une surprise après tes achats en libre-service. Désactivable dans Mon Profil, section Apparence.",
+			},
+			{
+				kind: "fix",
+				text: "La couleur par défaut n'apparaît plus un instant au chargement quand tu as choisi un autre thème.",
+			},
+		],
+	},
+	{
 		version: "1.9.0",
 		date: "2026-12-03",
 		title: "Récap de l'année",

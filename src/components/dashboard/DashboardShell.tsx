@@ -79,8 +79,7 @@ export function DashboardShell({
 							<span className="text-lg font-bold text-fg shrink-0">Gadzby</span>
 							{campusName && (
 								<span
-									className="text-lg italic font-semibold text-accent-400 truncate pt-0.5"
-									style={{ fontFamily: "'Playfair Display', serif" }}
+									className="campus-name text-lg italic font-semibold text-accent-400 truncate pt-0.5"
 								>
 									{campusName}
 								</span>
@@ -93,8 +92,7 @@ export function DashboardShell({
 						<h1 className="text-lg font-semibold text-fg">Gadzby</h1>
 						{campusName && (
 							<span
-								className="text-xl italic font-semibold text-accent-400"
-								style={{ fontFamily: "'Playfair Display', serif" }}
+								className="campus-name text-xl italic font-semibold text-accent-400"
 							>
 								{campusName}
 							</span>

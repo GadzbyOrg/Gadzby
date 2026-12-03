@@ -1,27 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { cn } from "@/lib/utils";
+
+import { selectTheme } from "./theme-state";
 import { THEMES } from "./themes";
+import { useActiveTheme } from "./use-active-theme";
 
 export function ThemePicker() {
-  const [activeKey, setActiveKey] = useState("");
-
-  useEffect(() => {
-    setActiveKey(localStorage.getItem("gadzby-theme") ?? "");
-  }, []);
-
-  function applyTheme(key: string) {
-    if (key) {
-      localStorage.setItem("gadzby-theme", key);
-      document.documentElement.setAttribute("data-theme", key);
-    } else {
-      localStorage.removeItem("gadzby-theme");
-      document.documentElement.removeAttribute("data-theme");
-    }
-    setActiveKey(key);
-  }
+  const activeKey = useActiveTheme();
 
   return (
     <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
@@ -29,7 +15,7 @@ export function ThemePicker() {
         <button
           key={theme.key || "default"}
           aria-label={theme.name}
-          onClick={() => applyTheme(theme.key)}
+          onClick={() => selectTheme(theme.key)}
           className={cn(
             "flex flex-col items-center gap-2 rounded-xl border p-3 transition-all cursor-pointer",
             activeKey === theme.key
