@@ -14,6 +14,7 @@ import { checkShopPermission } from "@/features/shops/utils";
 import { authenticatedAction } from "@/lib/actions";
 
 import { requireManagedEvent } from "../authorization";
+import { deleteCover } from "../cover-storage";
 import {
 	createEventSchema,
 	eventActionSchema,
@@ -40,6 +41,8 @@ export const createEvent = authenticatedAction(
 				description: data.description,
 				startDate: data.startDate,
 				endDate: data.endDate,
+				startTime: data.startTime,
+				endTime: data.endTime,
 				type: data.type,
 				acompte: data.acompte || 0,
 				allowSelfRegistration: data.allowSelfRegistration,
@@ -67,6 +70,8 @@ export const updateEvent = authenticatedAction(
 				description: data.description,
 				startDate: data.startDate,
 				endDate: data.endDate,
+				startTime: data.startTime,
+				endTime: data.endTime,
 				type: data.type,
 				acompte: data.acompte,
 				allowSelfRegistration: data.allowSelfRegistration,
@@ -90,15 +95,19 @@ export const deleteEvent = authenticatedAction(
 		const event = await requireManagedEvent(data.eventId, session);
 
 		try {
-			await db.transaction(async (tx) => {
+			const deletedEvents = await db.transaction(async (tx) => {
 				await tx.delete(eventExpenseSplits).where(eq(eventExpenseSplits.eventId, data.eventId));
 				await tx.delete(eventRevenues).where(eq(eventRevenues.eventId, data.eventId));
 				await tx.delete(eventParticipants).where(eq(eventParticipants.eventId, data.eventId));
 				await tx.update(products).set({ eventId: null }).where(eq(products.eventId, data.eventId));
 				await tx.update(transactions).set({ eventId: null }).where(eq(transactions.eventId, data.eventId));
 				await tx.update(shopExpenses).set({ eventId: null }).where(eq(shopExpenses.eventId, data.eventId));
-				await tx.delete(events).where(eq(events.id, data.eventId));
+				return tx
+					.delete(events)
+					.where(eq(events.id, data.eventId))
+					.returning({ coverImage: events.coverImage });
 			});
+			await Promise.all(deletedEvents.map(({ coverImage }) => deleteCover(coverImage)));
 			revalidatePath(`/shops/${event.shopId}/manage/events`);
 			return { success: "Event deleted" };
 		} catch (error: unknown) {

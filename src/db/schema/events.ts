@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm';
-import { boolean, integer,pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, integer,pgEnum, pgTable, text, time, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 import { eventParticipants } from './event-participants';
 import { eventExpenseSplits,shopExpenses } from './expenses';
@@ -16,6 +16,7 @@ export const events = pgTable('events', {
   
   name: text('name').notNull(),
   description: text('description'),
+  coverImage: text('cover_image'), // Nom du fichier dans uploads/event-covers
   
   type: eventTypeEnum('type').default('COMMERCIAL').notNull(),
   status: eventStatusEnum('status').default('DRAFT').notNull(),
@@ -33,6 +34,10 @@ export const events = pgTable('events', {
   // Durée de l'événement
   startDate: timestamp('start_date').notNull(),
   endDate: timestamp('end_date'),
+  // Horaires optionnels, à l'heure de Paris. Sans endDate, une heure de fin
+  // antérieure à celle de début signifie « après minuit ».
+  startTime: time('start_time'),
+  endTime: time('end_time'),
   
   isActive: boolean('is_active').default(true),
 });

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ShoppingBag, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -11,12 +11,17 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { createEvent, updateEvent } from "@/features/events/actions";
+import { removeEventCover, uploadEventCover } from "@/features/events/actions/cover";
+
+import { type CoverChange, CoverField } from "./cover-field";
 
 const eventSchema = z.object({
 	name: z.string().min(1, "Le nom est requis"),
 	description: z.string().optional(),
 	startDate: z.string().min(1, "Date de début requise"),
 	endDate: z.string().optional(),
+	startTime: z.string().optional(),
+	endTime: z.string().optional(),
 	type: z.enum(["SHARED_COST", "COMMERCIAL"]),
 	acompte: z.number().min(0).optional(),
 	allowSelfRegistration: z.boolean().default(false),
@@ -39,7 +44,10 @@ const eventSchema = z.object({
 		message: "La date de fin doit être postérieure à la date de début",
 		path: ["endDate"],
 	}
-);
+).refine((data) => !data.endTime || Boolean(data.startTime), {
+	message: "Indiquez aussi une heure de début",
+	path: ["startTime"],
+});
 
 type EventFormValues = z.infer<typeof eventSchema>;
 
@@ -50,8 +58,11 @@ interface EventFormProps {
 		id: string;
 		name: string;
 		description?: string | null;
+		coverImage?: string | null;
 		startDate: Date | string;
 		endDate?: Date | string | null;
+		startTime?: string | null;
+		endTime?: string | null;
 		type: string;
 		acompte?: number | null;
 		allowSelfRegistration?: boolean | null;
@@ -60,10 +71,23 @@ interface EventFormProps {
 	};
 }
 
+/** Applique le changement de visuel ; renvoie un message d'erreur, ou null. */
+async function saveCoverChange(eventId: string, change: CoverChange): Promise<string | null> {
+	if (change === undefined) return null;
+	if (change === null) return (await removeEventCover({ eventId }))?.error ?? null;
+
+	const formData = new FormData();
+	formData.append("eventId", eventId);
+	formData.append("file", change);
+	const result = await uploadEventCover(formData);
+	return result?.fieldErrors?.file?.[0] ?? result?.error ?? null;
+}
+
 export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 	const router = useRouter();
 	const { toast } = useToast();
 	const [isPending, startTransition] = useTransition();
+	const [coverChange, setCoverChange] = useState<CoverChange>(undefined);
 
 	const form = useForm<EventFormValues>({
 
@@ -71,13 +95,15 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 		defaultValues: (initialData
 			? {
 				name: initialData.name,
-				description: initialData.description,
+				description: initialData.description ?? "",
 				startDate: initialData.startDate
 					? new Date(initialData.startDate).toISOString().split("T")[0]
 					: "",
 				endDate: initialData.endDate
 					? new Date(initialData.endDate).toISOString().split("T")[0]
 					: "",
+				startTime: initialData.startTime?.slice(0, 5) ?? "",
+				endTime: initialData.endTime?.slice(0, 5) ?? "",
 				type: initialData.type,
 				acompte: (initialData.acompte || 0) / 100,
 				allowSelfRegistration: initialData.allowSelfRegistration,
@@ -89,6 +115,8 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 				description: "",
 				startDate: "",
 				endDate: "",
+				startTime: "",
+				endTime: "",
 				type: undefined as unknown as "SHARED_COST" | "COMMERCIAL",
 				acompte: 0,
 				allowSelfRegistration: false,
@@ -105,6 +133,8 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 					description: data.description || null,
 					startDate: new Date(data.startDate),
 					endDate: data.endDate ? new Date(data.endDate) : null,
+					startTime: data.startTime || null,
+					endTime: data.endTime || null,
 					type: data.type,
 					acompte: (data.acompte || 0) * 100,
 					allowSelfRegistration: data.allowSelfRegistration,
@@ -135,6 +165,24 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 					return;
 				}
 
+				const coverError = await saveCoverChange(
+					initialData?.id ?? result.id,
+					coverChange
+				);
+				if (coverError) {
+					toast({
+						title: "Événement enregistré, mais pas le visuel",
+						description: coverError,
+						variant: "destructive",
+					});
+					// L'événement existe déjà : on évite qu'un nouvel envoi le duplique.
+					if (!initialData) {
+						router.push(`/shops/${slug}/manage/events/${result.id}/edit`);
+					}
+					return;
+				}
+				setCoverChange(undefined);
+
 				toast({
 					title: "Succès",
 					description: initialData
@@ -143,7 +191,9 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 					variant: "default",
 				});
 
-				if (!initialData) {
+				if (initialData) {
+					router.refresh();
+				} else {
 					router.push(`/shops/${slug}/manage/events`);
 				}
 			} catch (error) {
@@ -256,6 +306,12 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 							/>
 						</div>
 
+						<CoverField
+							savedCover={initialData?.coverImage}
+							change={coverChange}
+							onChange={setCoverChange}
+						/>
+
 						{/* Dates */}
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 							<div className="flex flex-col gap-1">
@@ -298,6 +354,32 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 									</span>
 								)}
 							</div>
+						</div>
+
+						{/* Horaires */}
+						<div className="flex flex-col gap-1">
+							<div className="grid grid-cols-2 gap-4">
+								<div className="flex min-w-0 flex-col gap-1">
+									<label htmlFor="startTime" className="text-sm font-medium text-fg">
+										Heure de début (Optionnel)
+									</label>
+									<Input id="startTime" type="time" {...form.register("startTime")} />
+								</div>
+								<div className="flex min-w-0 flex-col gap-1">
+									<label htmlFor="endTime" className="text-sm font-medium text-fg">
+										Heure de fin (Optionnel)
+									</label>
+									<Input id="endTime" type="time" {...form.register("endTime")} />
+								</div>
+							</div>
+							{form.formState.errors.startTime && (
+								<span className="text-red-400 text-xs">
+									{form.formState.errors.startTime.message}
+								</span>
+							)}
+							<span className="text-fg-subtle text-xs">
+								Pour une soirée qui finit après minuit, laissez la date de fin vide.
+							</span>
 						</div>
 
 						{/* Custom Margin */}

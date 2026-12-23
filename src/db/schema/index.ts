@@ -1,3 +1,4 @@
+export * from "./calendar-feeds";
 export * from "./event-participants";
 export * from "./events";
 export * from "./expenses";

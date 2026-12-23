@@ -17,7 +17,7 @@ export async function requireManagedEvent(
 ) {
 	const event = await db.query.events.findFirst({
 		where: eq(events.id, eventId),
-		columns: { id: true, shopId: true },
+		columns: { id: true, shopId: true, coverImage: true },
 	});
 	if (!event) throw new AppError("Événement introuvable", { status: 404 });
 

@@ -10,11 +10,11 @@ import {
 import Link from "next/link";
 
 import { ChristmasTree, SnowCap, Snowfall } from "@/components/christmas-decor";
+import { WeekAgenda } from "@/components/dashboard/agenda/WeekAgenda";
 import { ExpensesByShopChart } from "@/components/dashboard/ExpensesByShopChart";
 import { ExpensesByWeekdayChart } from "@/components/dashboard/ExpensesByWeekdayChart";
 import { ExpensesOverTimeChart } from "@/components/dashboard/ExpensesOverTimeChart";
 import { TopProductsChart } from "@/components/dashboard/TopProductsChart";
-import { UpcomingEventsList } from "@/components/dashboard/UpcomingEventsList";
 import { TransactionTable } from "@/components/transactions/transaction-table";
 import {
 	getUserExpensesByShop,
@@ -24,13 +24,10 @@ import {
 	getUserStats,
 	getUserTopProducts,
 } from "@/features/dashboard/actions";
-import {
-	getEnrolledEvents,
-	getUpcomingPublicEvents,
-} from "@/features/events/actions";
+import { parisToday, resolveWeekStart } from "@/features/events/agenda";
+import { getAgendaEvents } from "@/features/events/queries";
 import { getCampusName } from "@/features/settings/queries";
 import { getShops } from "@/features/shops/actions";
-import { verifySession } from "@/lib/session";
 
 import { RetroBanner } from "./_components/retro-banner";
 
@@ -101,24 +98,20 @@ function StatCard({
 	return content;
 }
 
-async function EventsSection() {
-	const session = await verifySession();
-	if (!session) return null;
+async function EventsSection({ week }: { week?: string | string[] }) {
+	const today = parisToday();
+	const weekStart = resolveWeekStart(week, today);
+	const events = await getAgendaEvents(weekStart);
 
-	const enrolledEvents = await getEnrolledEvents(session.userId);
-	const upcomingEvents = await getUpcomingPublicEvents(session.userId);
-
-
-
-	return (
-		<UpcomingEventsList
-			enrolledEvents={enrolledEvents}
-			upcomingPublicEvents={upcomingEvents}
-		/>
-	);
+	return <WeekAgenda events={events} weekStart={weekStart} today={today} />;
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ semaine?: string | string[] }>;
+}) {
+	const { semaine } = await searchParams;
 	const stats = await getUserStats();
 	const recentActivity = await getUserRecentActivity();
 	const expensesByShop = await getUserExpensesByShop();
@@ -206,7 +199,7 @@ export default async function DashboardPage() {
 				</div>
 			)}
 
-			<EventsSection />
+			<EventsSection week={semaine} />
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 				{/* Charts Section */}

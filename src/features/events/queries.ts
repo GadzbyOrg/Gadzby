@@ -1,6 +1,6 @@
 "use server";
 
-import { and, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { eventParticipants } from "@/db/schema/event-participants";
@@ -11,6 +11,8 @@ import { checkShopPermission } from "@/features/shops/utils";
 import { AppError } from "@/lib/errors";
 import { verifySession } from "@/lib/session";
 
+import { addDays, type AgendaEvent, isDayKey } from "./agenda";
+import { fetchAgendaEvents } from "./agenda-data";
 import { requireManagedEvent } from "./authorization";
 
 export async function getShopEvents({
@@ -223,7 +225,9 @@ export async function getShopPublicEvents(shopId: string, userId?: string) {
 			id: event.id,
 			name: event.name,
 			description: event.description,
+			coverImage: event.coverImage,
 			startDate: event.startDate,
+			startTime: event.startTime,
 			type: event.type,
 			acompte: event.acompte,
 			maxParticipants: event.maxParticipants,
@@ -233,58 +237,14 @@ export async function getShopPublicEvents(shopId: string, userId?: string) {
 	});
 }
 
-export async function getEnrolledEvents(userId: string) {
-	const participations = await db.query.eventParticipants.findMany({
-		where: eq(eventParticipants.userId, userId),
-		with: {
-			event: {
-				with: {
-					shop: true,
-				},
-			},
-		},
-		orderBy: [desc(eventParticipants.joinedAt)],
-	});
+/**
+ * Événements publiés qui touchent la semaine commençant à `weekStart` (lundi).
+ * Exposée au client par "use server" : l'utilisateur vient de la session.
+ */
+export async function getAgendaEvents(weekStart: string): Promise<AgendaEvent[]> {
+	const session = await verifySession();
+	if (!session) throw new AppError("Non autorisé", { status: 403 });
+	if (!isDayKey(weekStart)) throw new AppError("Semaine invalide");
 
-	return participations
-		.map((p) => ({
-			...p.event,
-			shop: p.event.shop,
-		}))
-		.filter(
-			(e) => e.status !== "CLOSED" && e.status !== "ARCHIVED" && e.status !== "DRAFT"
-		);
-}
-
-export async function getUpcomingPublicEvents(userId: string) {
-	// 1. Get IDs of events the user is already participating in
-	const userParticipations = await db.query.eventParticipants.findMany({
-		where: eq(eventParticipants.userId, userId),
-		columns: { eventId: true },
-	});
-
-	const joinedEventIds = userParticipations.map((p) => p.eventId);
-
-	// 2. Build where clause
-	const whereClause = [
-		eq(events.status, "OPEN"),
-		eq(events.allowSelfRegistration, true),
-	];
-
-	if (joinedEventIds.length > 0) {
-		whereClause.push(notInArray(events.id, joinedEventIds));
-	}
-
-	const upcomingEvents = await db.query.events.findMany({
-		where: and(...whereClause),
-		orderBy: [desc(events.startDate)],
-		with: {
-			shop: true,
-			participants: true, // Needed to check count vs max
-		},
-	});
-
-	// 3. Filter out full events manually if needed, or return all and let UI show "Full"
-	// Let's return all and handle UI
-	return upcomingEvents;
+	return fetchAgendaEvents(session.userId, weekStart, addDays(weekStart, 7));
 }
