@@ -27,6 +27,7 @@ import {
 	previewSettlement,
 	startEvent,
 } from "@/features/events/actions";
+import { formatTime } from "@/features/events/agenda";
 
 import { EventForm } from "../create/event-form";
 import { EventDashboard } from "./_components/event-dashboard";
@@ -57,6 +58,8 @@ interface EventData {
 	type: string;
 	startDate: Date | string;
 	endDate: Date | string | null;
+	startTime: string | null;
+	endTime: string | null;
 	acompte: number | null;
 	revenues: Record<string, unknown>[];
 	participants: ParticipantData[];
@@ -371,9 +374,14 @@ export function EventDetailsView({ event, slug, stats }: Props) {
 					</div>
 					<p className="text-fg-muted text-sm">
 						{event.type === "SHARED_COST" ? "Coûts Partagés" : "Commercial"} •
-						Du {new Date(event.startDate).toLocaleDateString()}{" "}
+						Du {new Date(event.startDate).toLocaleDateString()}
+						{event.startTime && ` à ${formatTime(event.startTime)}`}
 						{event.endDate &&
-							`au ${new Date(event.endDate).toLocaleDateString()}`}
+							` au ${new Date(event.endDate).toLocaleDateString()}`}
+						{event.endTime &&
+							(event.endDate
+								? ` à ${formatTime(event.endTime)}`
+								: ` jusqu'à ${formatTime(event.endTime)}`)}
 					</p>
 				</div>
 				<div className="flex flex-wrap gap-4">

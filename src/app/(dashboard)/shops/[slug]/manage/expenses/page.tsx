@@ -2,15 +2,15 @@ import { IconReceipt } from "@tabler/icons-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
 import { checkTeamMemberAccess, getShopBySlug } from "@/features/shops/actions";
 import {
 	createShopExpenseFromForm,
 	getShopExpenses,
 } from "@/features/shops/expenses";
-import { getPennylaneConfig } from "@/features/shops/pennylane-actions";
+import { getPennylaneConfig } from "@/features/shops/pennylane-config";
 
-import { DatePicker } from "@/components/ui/date-picker";
-import { Input } from "@/components/ui/input";
 import { DeleteExpenseButton } from "./_components/delete-expense-button";
 import { PennylaneImportModal } from "./_components/pennylane-import-modal";
 

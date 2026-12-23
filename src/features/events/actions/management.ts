@@ -13,6 +13,8 @@ import { users } from "@/db/schema/users";
 import { checkShopPermission } from "@/features/shops/utils";
 import { authenticatedAction } from "@/lib/actions";
 
+import { requireManagedEvent } from "../authorization";
+import { deleteCover } from "../cover-storage";
 import {
 	createEventSchema,
 	eventActionSchema,
@@ -39,6 +41,8 @@ export const createEvent = authenticatedAction(
 				description: data.description,
 				startDate: data.startDate,
 				endDate: data.endDate,
+				startTime: data.startTime,
+				endTime: data.endTime,
 				type: data.type,
 				acompte: data.acompte || 0,
 				allowSelfRegistration: data.allowSelfRegistration,
@@ -57,13 +61,7 @@ export const createEvent = authenticatedAction(
 export const updateEvent = authenticatedAction(
 	updateEventSchema,
 	async (data, { session }) => {
-		const authorized = await checkShopPermission(
-			session.userId,
-			session.permissions,
-			data.shopId,
-			"MANAGE_EVENTS"
-		);
-		if (!authorized) return { error: "Unauthorized" };
+		const event = await requireManagedEvent(data.eventId, session);
 
 		const [updated] = await db
 			.update(events)
@@ -72,6 +70,8 @@ export const updateEvent = authenticatedAction(
 				description: data.description,
 				startDate: data.startDate,
 				endDate: data.endDate,
+				startTime: data.startTime,
+				endTime: data.endTime,
 				type: data.type,
 				acompte: data.acompte,
 				allowSelfRegistration: data.allowSelfRegistration,
@@ -82,8 +82,8 @@ export const updateEvent = authenticatedAction(
 			.where(eq(events.id, data.eventId))
 			.returning();
 
-		revalidatePath(`/shops/${data.shopId}/manage/events`);
-		revalidatePath(`/shops/${data.shopId}/manage/events/${data.eventId}`);
+		revalidatePath(`/shops/${event.shopId}/manage/events`);
+		revalidatePath(`/shops/${event.shopId}/manage/events/${data.eventId}`);
 		return updated;
 	},
 	{ name: "updateEvent" },
@@ -92,25 +92,23 @@ export const updateEvent = authenticatedAction(
 export const deleteEvent = authenticatedAction(
 	eventActionSchema,
 	async (data, { session }) => {
-		const authorized = await checkShopPermission(
-			session.userId,
-			session.permissions,
-			data.shopId,
-			"MANAGE_EVENTS"
-		);
-		if (!authorized) return { error: "Unauthorized" };
+		const event = await requireManagedEvent(data.eventId, session);
 
 		try {
-			await db.transaction(async (tx) => {
+			const deletedEvents = await db.transaction(async (tx) => {
 				await tx.delete(eventExpenseSplits).where(eq(eventExpenseSplits.eventId, data.eventId));
 				await tx.delete(eventRevenues).where(eq(eventRevenues.eventId, data.eventId));
 				await tx.delete(eventParticipants).where(eq(eventParticipants.eventId, data.eventId));
 				await tx.update(products).set({ eventId: null }).where(eq(products.eventId, data.eventId));
 				await tx.update(transactions).set({ eventId: null }).where(eq(transactions.eventId, data.eventId));
 				await tx.update(shopExpenses).set({ eventId: null }).where(eq(shopExpenses.eventId, data.eventId));
-				await tx.delete(events).where(eq(events.id, data.eventId));
+				return tx
+					.delete(events)
+					.where(eq(events.id, data.eventId))
+					.returning({ coverImage: events.coverImage });
 			});
-			revalidatePath(`/shops/${data.shopId}/manage/events`);
+			await Promise.all(deletedEvents.map(({ coverImage }) => deleteCover(coverImage)));
+			revalidatePath(`/shops/${event.shopId}/manage/events`);
 			return { success: "Event deleted" };
 		} catch (error: unknown) {
 			console.error("Failed to delete event:", error);
@@ -123,13 +121,7 @@ export const deleteEvent = authenticatedAction(
 export const activateEvent = authenticatedAction(
 	eventActionSchema,
 	async (data, { session }) => {
-		const authorized = await checkShopPermission(
-			session.userId,
-			session.permissions,
-			data.shopId,
-			"MANAGE_EVENTS"
-		);
-		if (!authorized) return { error: "Unauthorized" };
+		await requireManagedEvent(data.eventId, session);
 
 		const event = await db.query.events.findFirst({
 			where: eq(events.id, data.eventId),
@@ -226,8 +218,8 @@ export const activateEvent = authenticatedAction(
 						.where(eq(events.id, data.eventId));
 				}
 
-				revalidatePath(`/shops/${data.shopId}/manage/events`);
-				revalidatePath(`/shops/${data.shopId}/manage/events/${data.eventId}`);
+				revalidatePath(`/shops/${event.shopId}/manage/events`);
+				revalidatePath(`/shops/${event.shopId}/manage/events/${data.eventId}`);
 				return { message: "Event activated", warning: warningMessage };
 			} else {
 				// No participants
@@ -244,8 +236,8 @@ export const activateEvent = authenticatedAction(
 				.where(eq(events.id, data.eventId));
 		}
 
-		revalidatePath(`/shops/${data.shopId}/manage/events`);
-		revalidatePath(`/shops/${data.shopId}/manage/events/${data.eventId}`);
+		revalidatePath(`/shops/${event.shopId}/manage/events`);
+		revalidatePath(`/shops/${event.shopId}/manage/events/${data.eventId}`);
 		return { message: "Event activated" };
 	},
 	{ name: "activateEvent" },

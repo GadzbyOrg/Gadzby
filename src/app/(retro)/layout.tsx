@@ -18,9 +18,10 @@ const display = Roboto_Condensed({
 	display: "swap",
 });
 
+// Police variable (sans `weight`) : pour des graisses fixes, Google renvoie des
+// URL `/l/font?kit=…&skey=…` qui font échouer le build (vercel/next.js#99114).
 const text = Roboto({
 	subsets: ["latin"],
-	weight: ["400", "500", "700"],
 	variable: "--font-retro-text",
 	display: "swap",
 });

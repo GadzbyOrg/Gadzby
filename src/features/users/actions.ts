@@ -7,6 +7,9 @@ import { z } from "zod";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { transactions } from "@/db/schema";
+import { WITHOUT_USER_SECRETS } from "@/db/user-columns";
+import { getLoginHideUserDetails } from "@/features/settings/queries";
+import { canSellInAnyShop } from "@/features/shops/utils";
 import { authenticatedAction } from "@/lib/actions";
 import { verifySession } from "@/lib/session";
 import { UserService } from "@/services/user-service";
@@ -97,6 +100,7 @@ export async function getUsers(
 		const [allUsers, countResult] = await Promise.all([
 			db.query.users.findMany({
 				where: whereCondition,
+				columns: WITHOUT_USER_SECRETS,
 				orderBy: (t, { asc, desc }) => {
 					if (sort) {
 						const sortKey = sort === "role" ? "roleId" : sort;
@@ -338,18 +342,34 @@ export const toggleUserStatusAction = authenticatedAction(
 export async function searchUsersPublicAction(query: string) {
 	const session = await verifySession();
 	try {
-		const users = await UserService.searchPublic(query, session?.userId);
-		return { users };
+		if (session) {
+			return { users: await UserService.searchPublic(query, session.userId) };
+		}
+
+		// Page de connexion : appel anonyme, on ne renvoie que ce qui s'affiche.
+		const [found, isHidden] = await Promise.all([
+			UserService.searchPublic(query),
+			getLoginHideUserDetails(),
+		]);
+		if (!isHidden) return { users: found };
+		return {
+			users: found.map(({ id, username, promss }) => ({ id, username, promss })),
+		};
 	} catch (error) {
 		console.error("Failed to search users:", error);
 		return { error: "Erreur lors de la recherche" };
 	}
 }
 
+/** Recherche de la caisse : expose les soldes, donc réservée aux vendeurs. */
 export async function searchUsersWithBalanceAction(query: string) {
 	const session = await verifySession();
+	if (!session || !(await canSellInAnyShop(session.userId, session.permissions))) {
+		return { error: "Non autorisé" };
+	}
+
 	try {
-		const users = await UserService.searchWithBalance(query, session?.userId);
+		const users = await UserService.searchWithBalance(query);
 		return { users };
 	} catch (error) {
 		console.error("Failed to search users:", error);

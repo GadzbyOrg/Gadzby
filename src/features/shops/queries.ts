@@ -4,6 +4,7 @@ import { and, asc, eq, ne } from "drizzle-orm";
 
 import { db } from "@/db";
 import { productCategories, products, productVariants, shops, shopUsers } from "@/db/schema";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { ARCHIVED_CATEGORY_NAME } from "@/features/shops/category-constants";
 import { authenticatedAction, authenticatedActionNoInput } from "@/lib/actions";
 import { AppError } from "@/lib/errors";
@@ -12,8 +13,8 @@ import { SHOP_PERMISSIONS } from "./permissions";
 import {
 	getShopBySlugSchema,
 	getUserFamssSchema,
-	searchUsersSchema,
 } from "./schemas";
+import { canSellInAnyShop } from "./utils";
 
 // --- Queries / Getters ---
 
@@ -125,7 +126,7 @@ export const getShopBySlug = authenticatedAction(
 			with: {
 				members: {
 					with: {
-						user: true,
+						user: { columns: PUBLIC_USER_COLUMNS },
 						shopRole: true,
 					},
 				},
@@ -178,43 +179,22 @@ export const getShopDetailsForMember = authenticatedAction(
 	{ name: "getShopDetailsForMember" },
 );
 
-export const searchUsers = authenticatedAction(
-	searchUsersSchema,
-	async ({ query }) => {
-		const matchingUsers = await db.query.users.findMany({
-			where: (users, { or, ilike }) =>
-				or(
-					ilike(users.username, `%${query}%`),
-					ilike(users.nom, `%${query}%`),
-					ilike(users.prenom, `%${query}%`),
-					ilike(users.bucque, `%${query}%`)
-				),
-			limit: 10,
-			columns: {
-				id: true,
-				username: true,
-				nom: true,
-				prenom: true,
-				bucque: true,
-				image: true,
-				balance: true,
-				isAsleep: true,
-			},
-		});
-
-		return { users: matchingUsers };
-	},
-	{ name: "searchUsers" },
-);
-
 export const getUserFamss = authenticatedAction(
 	getUserFamssSchema,
 	async ({ userId }, { session }) => {
 		const targetId = userId || session.userId;
 
+		// Les soldes des Fam'ss d'autrui ne servent qu'à la caisse.
+		if (
+			targetId !== session.userId &&
+			!(await canSellInAnyShop(session.userId, session.permissions))
+		) {
+			throw new AppError("Non autorisé", { status: 403 });
+		}
+
 		const members = await db.query.famsMembers.findMany({
 			where: (t, { eq }) => eq(t.userId, targetId),
-			with: { family: true },
+			with: { family: { columns: { id: true, name: true, balance: true } } },
 		});
 
 

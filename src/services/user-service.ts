@@ -572,7 +572,7 @@ export class UserService {
 						ilike(users.username, searchPattern),
 						ilike(users.nom, searchPattern),
 						ilike(users.prenom, searchPattern),
-						ilike(users.email, searchPattern),
+						...(currentUserId ? [ilike(users.email, searchPattern)] : []),
 						ilike(users.bucque, searchPattern),
 					),
 				];
@@ -597,7 +597,6 @@ export class UserService {
 				username: true,
 				nom: true,
 				prenom: true,
-				email: true,
 				image: true,
 				bucque: true,
 				promss: true,
@@ -607,7 +606,7 @@ export class UserService {
 		});
 	}
 
-	static async searchWithBalance(query: string, currentUserId?: string) {
+	static async searchWithBalance(query: string) {
 		if (!query || query.length < 1) return [];
 
 		const searchPattern = `%${query}%`;
@@ -642,7 +641,6 @@ export class UserService {
 				username: true,
 				nom: true,
 				prenom: true,
-				email: true,
 				image: true,
 				bucque: true,
 				promss: true,

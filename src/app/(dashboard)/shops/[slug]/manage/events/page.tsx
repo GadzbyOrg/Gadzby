@@ -1,9 +1,11 @@
 import { IconCalendar, IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getShopEvents } from "@/features/events/actions";
-import { getShopBySlug } from "@/features/shops/actions";
+import { formatTime } from "@/features/events/agenda";
+import { checkTeamMemberAccess, getShopBySlug } from "@/features/shops/actions";
 
 import { EventsFilter } from "./_components/events-filter";
 import { Pagination } from "./_components/pagination";
@@ -16,6 +18,10 @@ export default async function ShopEventsPage({
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
 	const { slug } = await params;
+
+	const access = await checkTeamMemberAccess(slug, "MANAGE_EVENTS");
+	if (!access.authorized) redirect(`/shops/${slug}`);
+
 	const resolvedSearchParams = await searchParams;
 	const { shop } = (await getShopBySlug({ slug })) as any;
 
@@ -99,7 +105,10 @@ function EventCard({ event, slug }: { event: any; slug: string }) {
 
 				<div className="flex items-center gap-2 text-fg-subtle text-sm mt-2">
 					<IconCalendar size={14} />
-					<span>{new Date(event.startDate).toLocaleDateString()}</span>
+					<span>
+						{new Date(event.startDate).toLocaleDateString()}
+						{event.startTime && ` à ${formatTime(event.startTime)}`}
+					</span>
 				</div>
 				<div className="flex gap-2">
 					<span

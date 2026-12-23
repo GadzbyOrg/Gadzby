@@ -9,6 +9,7 @@ import {
 	inventoryAudits,
 	products,
 } from "@/db/schema";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { verifySession } from "@/lib/session";
 import { ShopService } from "@/services/shop-service";
 
@@ -48,7 +49,7 @@ export async function getShopAudits(shopSlug: string) {
 		const audits = await db.query.inventoryAudits.findMany({
 			where: eq(inventoryAudits.shopId, shop.id),
 			with: {
-				creator: true,
+				creator: { columns: PUBLIC_USER_COLUMNS },
                 items: {
                     with: {
                         product: {
@@ -90,7 +91,7 @@ export async function getAudit(shopSlug: string, auditId: string) {
                         },
 					},
 				},
-				creator: true,
+				creator: { columns: PUBLIC_USER_COLUMNS },
 			},
 		});
 

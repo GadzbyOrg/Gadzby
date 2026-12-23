@@ -71,6 +71,36 @@ describe("runStartupMigrations", () => {
 		expect(created[1]).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "idx_retro_user_year"');
 	});
 
+	test("adds only the missing event time columns", async () => {
+		// Arrange: every table and index exists, only end_time is missing
+		execute.mockImplementation(async (query: SQL) => {
+			const { sql, params } = dialect.sqlToQuery(query);
+			if (sql.includes("to_regclass")) return [{ exists: true }];
+			return sql.includes("information_schema") ? [{ exists: !params.includes("end_time") }] : [];
+		});
+
+		// Act
+		await runStartupMigrations();
+
+		// Assert
+		expect(executedSql().filter((s) => s.includes("ALTER TABLE"))).toEqual([
+			'ALTER TABLE "events" ADD COLUMN IF NOT EXISTS "end_time" time',
+		]);
+	});
+
+	test("creates the calendar feed table when missing", async () => {
+		execute.mockImplementation(async (query: SQL) => {
+			const { sql, params } = dialect.sqlToQuery(query);
+			return sql.includes("SELECT") ? [{ exists: params[0] !== "public.calendar_feeds" }] : [];
+		});
+
+		await runStartupMigrations();
+
+		const created = executedSql().filter((s) => s.includes("CREATE"));
+		expect(created).toHaveLength(1);
+		expect(created[0]).toContain('CREATE TABLE IF NOT EXISTS "calendar_feeds"');
+	});
+
 	test("propagates database errors to the caller", async () => {
 		// Arrange
 		execute.mockRejectedValue(new Error("connection refused"));

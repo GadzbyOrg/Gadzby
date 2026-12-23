@@ -1,6 +1,6 @@
 {
   "name": "gadzby",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -50,6 +50,7 @@
     "react-hook-form": "^7.69.0",
     "recharts": "^3.10.0",
     "resend": "^6.6.0",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.4.0",
     "tesseract.js": "^7.0.0",
     "use-debounce": "^10.0.6",

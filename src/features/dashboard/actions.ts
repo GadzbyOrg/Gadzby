@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/db";
 import { products, shops, transactions, users } from "@/db/schema";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { AppError } from "@/lib/errors";
 import { verifySession } from "@/lib/session";
 
@@ -87,9 +88,9 @@ export async function getUserRecentActivity() {
 			shop: true,
 			fams: true,
 			product: true,
-			issuer: true,
-			receiverUser: true,
-			targetUser: true,
+			issuer: { columns: PUBLIC_USER_COLUMNS },
+			receiverUser: { columns: PUBLIC_USER_COLUMNS },
+			targetUser: { columns: PUBLIC_USER_COLUMNS },
 		},
 		orderBy: [desc(transactions.createdAt)],
 		limit: 10,

@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-o
 
 import { db } from "@/db";
 import { transactions, users } from "@/db/schema";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 
 export async function getTransactionsQuery(
     search = "",
@@ -87,9 +88,9 @@ export async function getTransactionsQuery(
                     category: true,
                 }
             },
-            issuer: true,
-            receiverUser: true,
-            targetUser: true,
+            issuer: { columns: PUBLIC_USER_COLUMNS },
+            receiverUser: { columns: PUBLIC_USER_COLUMNS },
+            targetUser: { columns: PUBLIC_USER_COLUMNS },
         },
         limit: limit,
         offset: offset,

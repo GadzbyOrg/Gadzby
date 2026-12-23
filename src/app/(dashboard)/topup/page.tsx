@@ -30,10 +30,13 @@ export default async function TopUpPage() {
 
 	const user = await db.query.users.findFirst({
 		where: eq(users.id, session.userId),
+		columns: { phone: true },
 	});
 
 	const methods = await db.query.paymentMethods.findMany({
 		where: eq(paymentMethods.isEnabled, true),
+		// Uniquement les champs affichés par le formulaire.
+		columns: { id: true, slug: true, name: true, fees: true },
 	});
 
 	return (
