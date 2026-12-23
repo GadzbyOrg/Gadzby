@@ -2,6 +2,7 @@
 
 import { logger, setUser } from "@sentry/nextjs";
 import bcrypt from "bcryptjs";
+import { createHash } from "crypto";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -12,6 +13,10 @@ import { publicAction, publicActionNoInput } from "@/lib/actions";
 import { createSession, deleteSession } from "@/lib/session";
 
 import { verifyCredentials } from "./credentials";
+
+/** La base ne garde que l'empreinte du jeton. */
+const hashResetToken = (token: string) =>
+	createHash("sha256").update(token).digest("hex");
 
 const loginSchema = z.object({
 	// Mobile keyboards (Gboard) append a space after a suggestion and capitalise the first letter
@@ -110,7 +115,7 @@ export const forgotPasswordAction = publicAction(
 		await db
 			.update(users)
 			.set({
-				resetPasswordToken: token,
+				resetPasswordToken: hashResetToken(token),
 				resetPasswordExpires: expires,
 			})
 			.where(eq(users.id, user.id));
@@ -122,7 +127,6 @@ export const forgotPasswordAction = publicAction(
 
 			logger.info("Password reset email sent", {
 				email,
-				token,
 			});
 		} catch (e) {
 			console.error(e);
@@ -147,7 +151,7 @@ export const resetPasswordAction = publicAction(
 		const { token, password } = data;
 
 		const user = await db.query.users.findFirst({
-			where: eq(users.resetPasswordToken, token),
+			where: eq(users.resetPasswordToken, hashResetToken(token)),
 		});
 
 		if (!user) {
@@ -172,7 +176,6 @@ export const resetPasswordAction = publicAction(
 
 		logger.info("Password reset successfully", {
 			user: user.id,
-			token,
 		});
 
 		return {

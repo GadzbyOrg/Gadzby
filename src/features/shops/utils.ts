@@ -52,6 +52,25 @@ export async function checkShopPermission(
 	return hasShopPermission(shopPermissions, requiredPermission);
 }
 
+/** Vrai si l'utilisateur tient la caisse d'au moins une boquette. */
+export async function canSellInAnyShop(
+	userId: string,
+	userGlobalPermissions: string[]
+): Promise<boolean> {
+	if (
+		userGlobalPermissions.includes("ADMIN_ACCESS") ||
+		userGlobalPermissions.includes("MANAGE_SHOPS")
+	) {
+		return true;
+	}
+
+	const memberships = await db.query.shopUsers.findMany({
+		where: eq(shopUsers.userId, userId),
+		with: { shopRole: true },
+	});
+	return memberships.some((m) => hasShopPermission(m.shopRole?.permissions, "SELL"));
+}
+
 export async function getShopOrThrow(
     slug: string,
     userId: string,

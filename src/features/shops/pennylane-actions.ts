@@ -8,6 +8,8 @@ import { db } from "@/db";
 import { shopExpenses, shops, systemSettings } from "@/db/schema";
 import { authenticatedAction, authenticatedActionNoInput } from "@/lib/actions";
 
+import { getPennylaneConfig } from "./pennylane-config";
+
 
 const PENNYLANE_API_URL = "https://app.pennylane.com/api/external/v2";
 
@@ -18,26 +20,6 @@ interface PennyLaneError {
 		field: string;
 		issue: string;
 	};
-}
-
-export async function getPennylaneConfig() {
-	try {
-		const setting = await db.query.systemSettings.findFirst({
-			where: eq(systemSettings.key, "pennylane_config"),
-		});
-
-		const config = setting?.value as
-			| { enabled: boolean; apiKey: string; enableImport?: boolean }
-			| undefined;
-
-		if (!config || !config.enabled || !config.apiKey) {
-			return null;
-		}
-		return config;
-	} catch (e) {
-		console.error("Error fetching Pennylane config:", e);
-		return null;
-	}
 }
 
 export const getPennyLaneCategories = authenticatedActionNoInput(async () => {

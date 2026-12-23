@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { transactions, users } from "@/db/schema";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { authenticatedAction } from "@/lib/actions";
 import { TransactionService } from "@/services/transaction-service";
 
@@ -41,9 +42,9 @@ export const getUserTransactionsAction = authenticatedAction(
 				shop: true,
 				fams: true,
 				product: true,
-				issuer: true,
-				receiverUser: true,
-				targetUser: true,
+				issuer: { columns: PUBLIC_USER_COLUMNS },
+				receiverUser: { columns: PUBLIC_USER_COLUMNS },
+				targetUser: { columns: PUBLIC_USER_COLUMNS },
 			},
 			limit: limit,
 			offset: offset,
@@ -133,9 +134,9 @@ export const getAllTransactionsAction = authenticatedAction(
                 shop: true,
 				fams: true,
 				product: true,
-				issuer: true,
-				receiverUser: true,
-				targetUser: true,
+				issuer: { columns: PUBLIC_USER_COLUMNS },
+				receiverUser: { columns: PUBLIC_USER_COLUMNS },
+				targetUser: { columns: PUBLIC_USER_COLUMNS },
             },
             orderBy: [desc(transactions.createdAt)] 
         });

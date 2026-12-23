@@ -6,6 +6,7 @@ import { ChristmasToggle } from "@/components/christmas-toggle";
 import { ThemePicker } from "@/components/theme-picker";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { WITHOUT_USER_SECRETS } from "@/db/user-columns";
 import { verifySession } from "@/lib/session";
 
 import { ChangePasswordForm } from "./change-password-form";
@@ -17,6 +18,7 @@ export default async function SettingsPage() {
 
 	const user = await db.query.users.findFirst({
 		where: eq(users.id, session.userId),
+		columns: WITHOUT_USER_SECRETS,
 		with: {
 			role: true
 		}
