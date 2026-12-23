@@ -1,4 +1,6 @@
-import { getShopBySlug } from "@/features/shops/actions";
+import { redirect } from "next/navigation";
+
+import { checkTeamMemberAccess, getShopBySlug } from "@/features/shops/actions";
 
 import { EventForm } from "./event-form";
 
@@ -8,6 +10,10 @@ export default async function CreateEventPage({
 	params: Promise<{ slug: string }>;
 }) {
 	const { slug } = await params;
+
+	const access = await checkTeamMemberAccess(slug, "MANAGE_EVENTS");
+	if (!access.authorized) redirect(`/shops/${slug}`);
+
 	const { shop } = (await getShopBySlug({ slug })) as any;
 
 	if (!shop) return <div>Shop introuvable</div>;

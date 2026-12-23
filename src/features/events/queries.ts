@@ -7,8 +7,11 @@ import { eventParticipants } from "@/db/schema/event-participants";
 import { eventRevenues,events } from "@/db/schema/events";
 import { eventExpenseSplits,shopExpenses } from "@/db/schema/expenses";
 import { transactions } from "@/db/schema/transactions";
+import { checkShopPermission } from "@/features/shops/utils";
 import { AppError } from "@/lib/errors";
 import { verifySession } from "@/lib/session";
+
+import { requireManagedEvent } from "./authorization";
 
 export async function getShopEvents({
 	shopId,
@@ -25,6 +28,14 @@ export async function getShopEvents({
 }) {
 	const session = await verifySession();
 	if (!session) throw new AppError("Non autorisé", { status: 403 });
+
+	// VIEW_STATS : la page Statistiques propose un filtre par événement.
+	const [canManage, canViewStats] = await Promise.all(
+		["MANAGE_EVENTS", "VIEW_STATS"].map((permission) =>
+			checkShopPermission(session.userId, session.permissions, shopId, permission)
+		)
+	);
+	if (!canManage && !canViewStats) throw new AppError("Non autorisé", { status: 403 });
 
 	const offset = (page - 1) * pageSize;
 
@@ -74,29 +85,49 @@ export async function getShopEvents({
 	};
 }
 
+/** Seuls champs d'un utilisateur utiles à la gestion d'un événement : jamais ses secrets. */
+const MEMBER_COLUMNS = {
+	id: true,
+	nom: true,
+	prenom: true,
+	username: true,
+	email: true,
+	bucque: true,
+	balance: true,
+} as const;
+const ISSUER_COLUMNS = { id: true, nom: true, prenom: true, username: true } as const;
+
+async function requireEventAccess(eventId: string) {
+	const session = await verifySession();
+	if (!session) throw new AppError("Non autorisé", { status: 403 });
+	await requireManagedEvent(eventId, session);
+}
+
 export async function getEvent(eventId: string) {
+	await requireEventAccess(eventId);
+
 	return await db.query.events.findFirst({
 		where: eq(events.id, eventId),
 		with: {
 			products: true,
 			revenues: {
-				with: { issuer: true },
+				with: { issuer: { columns: ISSUER_COLUMNS } },
 				orderBy: [desc(eventRevenues.date)],
 			},
 			expenses: {
-				with: { issuer: true },
+				with: { issuer: { columns: ISSUER_COLUMNS } },
 				orderBy: [desc(shopExpenses.date)],
 			},
 			expenseSplits: {
 				with: {
 					expense: {
-						with: { issuer: true },
+						with: { issuer: { columns: ISSUER_COLUMNS } },
 					},
 				},
 			},
 			participants: {
 				with: {
-					user: true,
+					user: { columns: MEMBER_COLUMNS },
 				},
 				orderBy: [desc(eventParticipants.joinedAt)],
 			},
@@ -105,6 +136,8 @@ export async function getEvent(eventId: string) {
 }
 
 export async function getEventStats(eventId: string) {
+	await requireEventAccess(eventId);
+
 	const event = await db.query.events.findFirst({
 		where: eq(events.id, eventId),
 		with: {

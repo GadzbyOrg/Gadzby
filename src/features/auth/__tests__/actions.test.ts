@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { logger } from "@sentry/nextjs";
+import { createHash } from "crypto";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -68,10 +70,6 @@ vi.mock("@/lib/session", () => ({
 
 vi.mock("@/lib/email", () => ({
 	sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
-}));
-
-vi.mock("crypto", () => ({
-	randomUUID: vi.fn().mockReturnValue("mock-uuid-token"),
 }));
 
 describe("Authentication Actions", () => {
@@ -297,6 +295,37 @@ describe("Authentication Actions", () => {
 			});
 
 			expect(db.update).toHaveBeenCalled();
+		});
+	});
+
+	describe("reset token storage", () => {
+		const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+
+		test("stores only the hash of the emailed token and never logs it", async () => {
+			const set = vi.fn().mockReturnValue({ where: vi.fn() });
+			vi.mocked(db.update).mockReturnValueOnce({ set } as any);
+			vi.mocked(db.query.users.findFirst).mockResolvedValue({ id: "user-1" } as any);
+
+			await forgotPasswordAction(undefined, { email: "john@example.com" });
+
+			const { sendPasswordResetEmail } = await import("@/lib/email");
+			const token = vi.mocked(sendPasswordResetEmail).mock.calls[0][1];
+			expect(set.mock.calls[0][0].resetPasswordToken).toBe(sha256(token));
+			expect(JSON.stringify(vi.mocked(logger.info).mock.calls)).not.toContain(token);
+		});
+
+		test("looks the account up by the hash of the submitted token", async () => {
+			vi.mocked(db.query.users.findFirst).mockResolvedValue(undefined);
+
+			await resetPasswordAction(undefined, {
+				token: "raw-token",
+				password: "newpassword",
+				confirmPassword: "newpassword",
+			});
+
+			expect(db.query.users.findFirst).toHaveBeenCalledWith({
+				where: eq(users.resetPasswordToken, sha256("raw-token")),
+			});
 		});
 	});
 });

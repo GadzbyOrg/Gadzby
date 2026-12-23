@@ -10,6 +10,7 @@ import {
 } from "@/features/shops/utils";
 import { authenticatedAction } from "@/lib/actions";
 
+import { requireManagedEvent } from "../authorization";
 import {
 	linkProductsSchema,
 	shopIdSchema,
@@ -44,20 +45,16 @@ export const getAvailableProductsAction = authenticatedAction(
 export const linkProductsToEvent = authenticatedAction(
 	linkProductsSchema,
 	async (data, { session }) => {
-		const authorized = await checkShopPermission(
-			session.userId,
-			session.permissions,
-			data.shopId,
-			"MANAGE_EVENTS"
-		);
-		if (!authorized) return { error: "Unauthorized" };
+		const event = await requireManagedEvent(data.eventId, session);
 
-		await db
+		const linked = await db
 			.update(products)
-			.set({ eventId: data.eventId })
-			.where(inArray(products.id, data.productIds));
+			.set({ eventId: event.id })
+			.where(and(inArray(products.id, data.productIds), eq(products.shopId, event.shopId)))
+			.returning({ id: products.id });
+		if (linked.length === 0) return { error: "Produits introuvables" };
 
-		revalidatePath(`/admin/shops/${data.shopId}/events/${data.eventId}`);
+		revalidatePath(`/admin/shops/${event.shopId}/events/${data.eventId}`);
 		return { success: "Products linked" };
 	},
 	{ name: "linkProductsToEvent" },
@@ -66,20 +63,16 @@ export const linkProductsToEvent = authenticatedAction(
 export const unlinkProductFromEvent = authenticatedAction(
 	unlinkProductSchema,
 	async (data, { session }) => {
-		const authorized = await checkShopPermission(
-			session.userId,
-			session.permissions,
-			data.shopId,
-			"MANAGE_EVENTS"
-		);
-		if (!authorized) return { error: "Unauthorized" };
+		const event = await requireManagedEvent(data.eventId, session);
 
-		await db
+		const unlinked = await db
 			.update(products)
 			.set({ eventId: null, eventPrice: null })
-			.where(eq(products.id, data.productId));
+			.where(and(eq(products.id, data.productId), eq(products.eventId, event.id)))
+			.returning({ id: products.id });
+		if (unlinked.length === 0) return { error: "Produit introuvable" };
 
-		revalidatePath(`/admin/shops/${data.shopId}/events/${data.eventId}`);
+		revalidatePath(`/admin/shops/${event.shopId}/events/${data.eventId}`);
 		return { success: "Product unlinked" };
 	},
 	{ name: "unlinkProductFromEvent" },
@@ -88,20 +81,16 @@ export const unlinkProductFromEvent = authenticatedAction(
 export const setEventProductPrice = authenticatedAction(
 	updateEventProductPriceSchema,
 	async (data, { session }) => {
-		const authorized = await checkShopPermission(
-			session.userId,
-			session.permissions,
-			data.shopId,
-			"MANAGE_EVENTS"
-		);
-		if (!authorized) return { error: "Unauthorized" };
+		const event = await requireManagedEvent(data.eventId, session);
 
-		await db
+		const priced = await db
 			.update(products)
 			.set({ eventPrice: data.eventPrice })
-			.where(and(eq(products.id, data.productId), eq(products.eventId, data.eventId)));
+			.where(and(eq(products.id, data.productId), eq(products.eventId, event.id)))
+			.returning({ id: products.id });
+		if (priced.length === 0) return { error: "Produit introuvable" };
 
-		revalidatePath(`/admin/shops/${data.shopId}/events/${data.eventId}`);
+		revalidatePath(`/admin/shops/${event.shopId}/events/${data.eventId}`);
 		return { success: "Product price updated" };
 	},
 	{ name: "setEventProductPrice" },

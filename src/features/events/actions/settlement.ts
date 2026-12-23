@@ -8,6 +8,7 @@ import { events } from "@/db/schema/events";
 import { eventExpenseSplits,shopExpenses } from "@/db/schema/expenses";
 import { transactions } from "@/db/schema/transactions";
 import { users } from "@/db/schema/users";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import {
 	getUserShopPermissions,
 	hasShopPermission,
@@ -39,7 +40,7 @@ async function calculateSettlement(eventId: string) {
 	const event = await db.query.events.findFirst({
 		where: eq(events.id, eventId),
 		with: {
-			participants: { with: { user: true } },
+			participants: { with: { user: { columns: PUBLIC_USER_COLUMNS } } },
 		},
 	});
 

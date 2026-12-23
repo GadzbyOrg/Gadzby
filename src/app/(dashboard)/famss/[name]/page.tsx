@@ -1,14 +1,15 @@
 import { desc, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 
+import { UserAvatar } from "@/components/user-avatar";
 import { db } from "@/db";
 import { famss, transactions } from "@/db/schema";
 import { systemSettings } from "@/db/schema/settings";
-import { FamsTransactionTable } from "./fams-transaction-table";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { verifySession } from "@/lib/session";
-import { UserAvatar } from "@/components/user-avatar";
 
 import { AddMemberForm, LeaveFamsButton, MembershipRequestsList, PromoteMemberButton, RemoveMemberButton, TransferForm } from "./details-components";
+import { FamsTransactionTable } from "./fams-transaction-table";
 
 export default async function FamsDetailsPage({ params }: { params: Promise<{ name: string }> }) {
     // ... existing code ...
@@ -35,12 +36,12 @@ export default async function FamsDetailsPage({ params }: { params: Promise<{ na
         with: {
             members: {
                 with: {
-                    user: true,
+                    user: { columns: PUBLIC_USER_COLUMNS },
                 },
             },
             requests: {
                 with: {
-                    user: true,
+                    user: { columns: PUBLIC_USER_COLUMNS },
                 },
             },
         },

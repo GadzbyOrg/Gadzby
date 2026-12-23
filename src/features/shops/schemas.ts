@@ -4,10 +4,6 @@ export const getShopBySlugSchema = z.object({
 	slug: z.string(),
 });
 
-export const searchUsersSchema = z.object({
-	query: z.string().min(2, "La recherche doit contenir au moins 2 caractères"),
-});
-
 export const getUserFamssSchema = z.object({
 	userId: z.string().optional(),
 });

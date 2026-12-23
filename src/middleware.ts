@@ -47,6 +47,9 @@ export default async function middleware(req: NextRequest) {
 	}
 }
 
+// Les fichiers statiques sont exclus par chemin exact (racine, /christmas, /icons).
 export const config = {
-	matcher: ["/((?!api|_next/static|_next/image|favicon.ico|manifest\\.json|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|.*\\.svg|.*\\.png|.*\\.jpg|.*\\.jpeg|.*\\.gif|.*\\.webp|.*\\.ico).*)"],
+	matcher: [
+		"/((?!api/|_next/static/|_next/image|manifest\\.json$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|(?:christmas/|icons/)?[^/]+\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+	],
 };

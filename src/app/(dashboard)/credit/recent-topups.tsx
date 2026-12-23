@@ -3,6 +3,7 @@ import { and, desc, eq, ne } from "drizzle-orm";
 import { UserAvatar } from "@/components/user-avatar";
 import { db } from "@/db";
 import { transactions } from "@/db/schema";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { verifySession } from "@/lib/session";
 
 import { EditTopupRow } from "./edit-topup-row";
@@ -41,7 +42,7 @@ export async function RecentTopups() {
       eq(transactions.type, "TOPUP"),
       eq(transactions.status, "COMPLETED")
     ),
-    with: { targetUser: true },
+    with: { targetUser: { columns: PUBLIC_USER_COLUMNS } },
     orderBy: [desc(transactions.createdAt)],
     limit: 10,
   });

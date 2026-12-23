@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { famsMembers, famss, transactions, users } from "@/db/schema";
+import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { authenticatedAction } from "@/lib/actions"; // Assuming this is where it is
 import { getPostgresErrorCode } from "@/lib/db-errors";
 import { AppError } from "@/lib/errors";
@@ -153,7 +154,7 @@ export const getFamsMembersAction = authenticatedAction(
 		const members = await db.query.famsMembers.findMany({
 			where: eq(famsMembers.famsId, famsId),
 			with: {
-				user: true,
+				user: { columns: PUBLIC_USER_COLUMNS },
 			},
 		});
 
@@ -235,7 +236,7 @@ export const getFamsTransactionsAction = authenticatedAction(
 			orderBy: [desc(transactions.createdAt)],
 			limit: 50, // Limit to last 50 for modal
 			with: {
-				issuer: true,
+				issuer: { columns: PUBLIC_USER_COLUMNS },
 			},
 		});
 		return { transactions: history };

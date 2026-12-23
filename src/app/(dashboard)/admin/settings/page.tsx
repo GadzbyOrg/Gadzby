@@ -5,12 +5,12 @@ import { db } from "@/db";
 import { paymentMethods } from "@/db/schema/payment-methods";
 import { verifySession } from "@/lib/session";
 
+import { ApiKeysSettings } from "./_components/api-keys-settings";
 import { CampusSettings } from "./_components/campus-settings";
 import { EmailSettings } from "./_components/email-settings";
 import { FamssSettings } from "./_components/famss-settings";
 import { PaymentsSettings } from "./_components/payments-settings";
 import { PennylaneSettings } from "./_components/pennylane-settings";
-import { ApiKeysSettings } from "./_components/api-keys-settings";
 
 export default async function AdminSettingsPage() {
     const session = await verifySession();
@@ -22,6 +22,7 @@ export default async function AdminSettingsPage() {
     const [methods, keys] = await Promise.all([
         db.select().from(paymentMethods).orderBy(paymentMethods.name),
         db.query.apiKeys.findMany({
+            columns: { id: true, name: true, createdAt: true, revokedAt: true },
             orderBy: (t, { desc }) => [desc(t.createdAt)]
         })
     ]);
