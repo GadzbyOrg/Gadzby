@@ -29,6 +29,7 @@ import { getAgendaEvents } from "@/features/events/queries";
 import { getCampusName } from "@/features/settings/queries";
 import { getShops } from "@/features/shops/actions";
 
+import { MyLoans } from "./_components/my-loans";
 import { RetroBanner } from "./_components/retro-banner";
 
 interface StatCardProps {
@@ -163,6 +164,8 @@ export default async function DashboardPage({
 					/>
 				</div>
 			</div>
+
+			<MyLoans />
 
 			{/* Shop Shortcuts */}
 			{shops && shops.length > 0 && (

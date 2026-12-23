@@ -77,6 +77,7 @@ interface Product {
 	categoryId: string;
 	category?: { id: string; name: string } | null;
 	unit?: string;
+	depositAmount?: number | null;
 	variants?: {
 		id: string;
 		name: string;
@@ -84,6 +85,15 @@ interface Product {
 		price: number | null;
 	}[];
 	event?: { id: string; name: string; status: string } | null;
+}
+
+function DepositNote({ product }: { product: Product }) {
+	if (!product.depositAmount) return null;
+	return (
+		<span className="block whitespace-nowrap text-xs font-medium text-amber-400">
+			+ {(product.depositAmount / 100).toFixed(2)}€ de caution
+		</span>
+	);
 }
 
 interface Category {
@@ -235,6 +245,7 @@ export function ProductGrid({
 									<div className="flex items-center justify-between min-h-[32px]">
 										<div className="text-lg font-bold text-accent-400">
 											{(product.price / 100).toFixed(2)}€
+											<DepositNote product={product} />
 										</div>
 										{!readOnly && quantityInCart > 0 && (
 											<div
@@ -372,6 +383,7 @@ export function ProductGrid({
 												)}
 											>
 												{product.name}
+												<DepositNote product={product} />
 											</div>
 											{product.event && product.event.status === "OPEN" && (
 												<span

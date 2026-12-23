@@ -239,10 +239,16 @@ function FullBottomNav({ userRole, permissions, shops }: BottomNavProps) {
 								shop.permissions?.canManageExpenses || hasAdminAccess;
 
 							if (canSell)
-								items.push({
-									label: "Vendre",
-									url: `/shops/${shop.slug}/manage/sell`,
-								});
+								items.push(
+									{
+										label: "Vendre",
+										url: `/shops/${shop.slug}/manage/sell`,
+									},
+									{
+										label: "Cautions",
+										url: `/shops/${shop.slug}/manage/loans`,
+									},
+								);
 							if (canManageProducts)
 								items.push({
 									label: "Produits",

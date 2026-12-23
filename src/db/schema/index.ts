@@ -7,6 +7,7 @@ export * from "./inventory";
 export * from "./mandat-shops";
 export * from "./mandats";
 export * from "./payment-methods";
+export * from "./product-loans";
 export * from "./products";
 export * from "./retro";
 export * from "./roles";

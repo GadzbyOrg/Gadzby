@@ -101,6 +101,22 @@ describe("runStartupMigrations", () => {
 		expect(created[0]).toContain('CREATE TABLE IF NOT EXISTS "calendar_feeds"');
 	});
 
+	test("adds the deposit columns, then the loan table before its indexes", async () => {
+		const missing = ["deposit_amount", "public.product_loans", "public.idx_loans_shop_status"];
+		execute.mockImplementation(async (query: SQL) => {
+			const { sql, params } = dialect.sqlToQuery(query);
+			return sql.includes("SELECT") ? [{ exists: !missing.includes(params[0] as string) }] : [];
+		});
+
+		await runStartupMigrations();
+
+		const changes = executedSql().filter((s) => /ALTER|CREATE/.test(s));
+		expect(changes).toHaveLength(3);
+		expect(changes[0]).toBe('ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "deposit_amount" integer');
+		expect(changes[1]).toContain('CREATE TABLE IF NOT EXISTS "product_loans"');
+		expect(changes[2]).toContain('CREATE INDEX IF NOT EXISTS "idx_loans_shop_status"');
+	});
+
 	test("propagates database errors to the caller", async () => {
 		// Arrange
 		execute.mockRejectedValue(new Error("connection refused"));

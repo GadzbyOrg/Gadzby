@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { getUserFamss, processSale } from "@/features/shops/actions";
+import { getCartTotals } from "@/features/shops/cart";
 
 import { CartSummary } from "./cart-summary";
 import { ProductGrid } from "./product-grid";
@@ -37,6 +38,7 @@ interface ProductData {
 	price: number;
 	categoryId: string;
 	stock: number;
+	depositAmount?: number | null;
 	variants?: ProductVariant[];
 }
 
@@ -125,17 +127,7 @@ export function ShopManagerView({
 		}
 	};
 
-	const cartTotal = Object.entries(cart).reduce((total, [key, qty]) => {
-		if (key.includes(':')) {
-			const [productId, variantId] = key.split(':');
-			const product = products.find(p => p.id === productId);
-			const variant = product?.variants?.find((v: ProductVariant) => v.id === variantId);
-			const price = variant?.price ?? (product ? Math.round(product.price * (variant?.quantity || 0)) : 0);
-			return total + (price * qty);
-		}
-		const product = products.find((p) => p.id === key);
-		return total + (product ? product.price * qty : 0);
-	}, 0);
+	const cartTotal = getCartTotals(cart, products).total;
 
 	const cartItemsCount = Object.values(cart).reduce((a, b) => a + b, 0);
 

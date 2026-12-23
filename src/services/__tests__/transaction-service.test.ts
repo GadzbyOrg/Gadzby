@@ -21,6 +21,9 @@ describe('TransactionService', () => {
       famss: {
         findFirst: vi.fn(),
       },
+      productLoans: {
+        findFirst: vi.fn(),
+      },
       products: {
         findMany: vi.fn(),
         findFirst: vi.fn(),

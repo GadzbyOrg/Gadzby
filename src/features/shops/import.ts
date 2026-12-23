@@ -8,6 +8,7 @@ import { productCategories, productRestocks,products, shops } from "@/db/schema"
 import { isReservedCategoryName } from "@/features/shops/category-constants";
 import { authenticatedAction } from "@/lib/actions";
 
+import { DEPOSIT_KEYS, LOAN_DURATION_KEYS, parseDepositCells } from "./import-deposit";
 import { importProductsBatchSchema } from "./schemas";
 import { getUserShopPermissions,hasShopPermission } from "./utils";
 
@@ -65,6 +66,7 @@ export const importProducts = authenticatedAction(
             let successCount = 0;
             let updateCount = 0;
             let errorCount = 0;
+            const rowErrors: string[] = [];
             console.log(rawJson)
 
             if (rawJson.length > 0) {
@@ -78,7 +80,7 @@ export const importProducts = authenticatedAction(
                 for (const row of rawJson) {
                     rowIndex++;
                     // Expected rows
-                    let name: unknown, cost: unknown, stock: unknown, categoryName: unknown;
+                    let name: unknown, cost: unknown, stock: unknown, categoryName: unknown, deposit: unknown, duration: unknown;
 
                     for (const key of Object.keys(row)) {
                         const sKey = sanitizeKey(key);
@@ -86,6 +88,8 @@ export const importProducts = authenticatedAction(
                         if (sKey === "cost" || sKey === "cout" || sKey === "prixdachat" || sKey === "achat") cost = row[key];
                         if (sKey === "stock" || sKey === "quantite" || sKey === "qte") stock = row[key];
                         if (sKey === "category" || sKey === "categorie" || sKey === "cat") categoryName = row[key];
+                        if (DEPOSIT_KEYS.includes(sKey)) deposit = row[key];
+                        if (LOAN_DURATION_KEYS.includes(sKey)) duration = row[key];
                     }
 
                     if (!name || cost === undefined) {
@@ -95,6 +99,16 @@ export const importProducts = authenticatedAction(
                     }
 
                     const nameStr = String(name).trim();
+                    const existingProduct = productMap.get(nameStr.toLowerCase());
+
+                    // Une ligne refusée ne doit pas créer un produit prêté sans sa caution
+                    const depositFields = parseDepositCells({ deposit, duration }, existingProduct);
+                    if ("error" in depositFields) {
+                        rowErrors.push(`${nameStr} : ${depositFields.error}, ligne ignorée`);
+                        errorCount++;
+                        continue;
+                    }
+
                     const costVal = parseFloat(String(cost));
                     const stockVal = stock ? parseFloat(String(stock)) : 0;
                     
@@ -122,9 +136,6 @@ export const importProducts = authenticatedAction(
                         categoryMap.set(sCatLower, newCat.id);
                     }
 
-                    // Check if product exists
-                    const existingProduct = productMap.get(nameStr.toLowerCase());
-
                     if (existingProduct) {
                         // UPDATE Logic
                         // 1. Update fields (Price, Category)
@@ -132,6 +143,7 @@ export const importProducts = authenticatedAction(
                             .set({
                                 price: sellingPriceCents,
                                 categoryId: categoryId,
+                                ...depositFields,
                                 // Do NOT overwrite stock directly here, strict restock logic below
                             })
                             .where(eq(products.id, existingProduct.id));
@@ -160,6 +172,7 @@ export const importProducts = authenticatedAction(
                             stock: 0, // Initial stock 0, we restock right after
                             categoryId: categoryId,
                             allowSelfService: true,
+                            ...depositFields,
                         }).returning();
 
                         if (stockVal > 0) {
@@ -188,7 +201,8 @@ export const importProducts = authenticatedAction(
             return { 
                 success: `${successCount} créés, ${updateCount} mis à jour. ${errorCount} erreurs.`,
                 importedCount: successCount + updateCount,
-                failCount: errorCount
+                failCount: errorCount,
+                errors: rowErrors
             };
 
         } catch (error) {

@@ -25,7 +25,7 @@ import { useMemo, useState } from "react";
 import { CancelGroupButton, TransactionActions } from "@/app/(dashboard)/admin/transaction-components";
 import { cn } from "@/lib/utils";
 
-import { getActorLabels, TransactionDetailDrawer } from "./transaction-detail-drawer";
+import { getActorLabels, getTypeLabel, TransactionDetailDrawer } from "./transaction-detail-drawer";
 
 export interface TransactionWithRelations {
 	id: string;
@@ -393,7 +393,7 @@ function getTransactionDisplayData(t: TransactionWithRelations, isAdmin: boolean
 			break;
 		case "DEPOSIT":
 			Icon = IconAlertTriangle;
-			typeLabel = "Caution / Pénalité";
+			typeLabel = getTypeLabel(t);
 			title = "Prélèvement administratif";
 			break;
 		case "ADJUSTMENT":
@@ -450,7 +450,7 @@ function ActorCell({ t }: { t: TransactionWithRelations }) {
 			)}
 			{issuerDiffers && issuer && (
 				<span className="text-xs text-fg-subtle truncate">
-					{getActorLabels(t.type).issuer} : {issuer.prenom} {issuer.nom}
+					{getActorLabels(t).issuer} : {issuer.prenom} {issuer.nom}
 				</span>
 			)}
 		</div>

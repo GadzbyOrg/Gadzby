@@ -35,6 +35,9 @@ vi.mock("@/db", () => ({
 			events: {
 				findFirst: vi.fn(),
 			},
+			productLoans: {
+				findFirst: vi.fn(),
+			},
 		},
 		transaction: vi.fn(),
 		delete: vi.fn(),
