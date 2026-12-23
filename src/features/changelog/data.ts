@@ -26,6 +26,17 @@ export function compareVersions(a: string, b: string): number {
 /** Plus récente en premier. À compléter à chaque release (le test vérifie la version de package.json). */
 export const CHANGELOG: readonly Release[] = [
 	{
+		version: "1.9.2",
+		date: "2026-12-23",
+		title: "Maintenance",
+		changes: [
+			{
+				kind: "fix",
+				text: "Améliorations de sécurité et de fiabilité.",
+			},
+		],
+	},
+	{
 		version: "1.9.1",
 		date: "2026-12-03",
 		title: "Thème de Noël",
