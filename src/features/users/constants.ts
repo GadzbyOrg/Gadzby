@@ -17,28 +17,39 @@ export const TABAGNSS_OPTIONS = Object.entries(TABAGNSS_MAP).map(([code, label])
 	label,
 }));
 
-export const getTabagnssCode = (value: string): string | null => {
-	// Direct match (code)
-	if (value in TABAGNSS_MAP) return value;
+/** Ignore la casse, les accents et le type d'apostrophe. */
+const normalizeTabagnss = (value: string): string =>
+	value
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.replace(/[’‘´`]/g, "'")
+		.trim()
+		.toLowerCase();
 
-	// Reverse match (label)
-	const entry = Object.entries(TABAGNSS_MAP).find(([, label]) =>
-		label.toLowerCase() === value.toLowerCase()
+const CITY_CODES: [string, keyof typeof TABAGNSS_MAP][] = [
+	["metz", "ME"],
+	["chalon", "CH"],
+	["angers", "AN"],
+	["bordeaux", "BO"],
+	["aix", "AI"],
+	["cluny", "CL"],
+	["paris", "PA"],
+	["lille", "LI"],
+	["karlsruhe", "KA"],
+];
+
+/** Accepte un code (ME), un nom de tabagn'ss (Siber'ss) ou une ville (Metz). */
+export const getTabagnssCode = (
+	value: string,
+): keyof typeof TABAGNSS_MAP | null => {
+	const normalized = normalizeTabagnss(value);
+
+	const exact = TABAGNSS_CODES.find(
+		(code) =>
+			code.toLowerCase() === normalized ||
+			normalizeTabagnss(TABAGNSS_MAP[code]) === normalized,
 	);
-	if (entry) return entry[0];
+	if (exact) return exact;
 
-	// Handle other common variations if needed
-	// Not perfect but should work for most cases
-	const lower = value.toLowerCase();
-	if (lower.includes("metz")) return "ME";
-	if (lower.includes("chalon")) return "CH";
-	if (lower.includes("angers")) return "AN";
-	if (lower.includes("bordeaux")) return "BO";
-	if (lower.includes("aix")) return "AI";
-	if (lower.includes("cluny")) return "CL";
-	if (lower.includes("paris")) return "PA";
-	if (lower.includes("lille")) return "LI";
-	if (lower.includes("karlsruhe")) return "KA";
-
-	return null;
-}
+	return CITY_CODES.find(([city]) => normalized.includes(city))?.[1] ?? null;
+};

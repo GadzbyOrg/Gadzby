@@ -3,7 +3,6 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { existsSync } from "fs";
 import { unlink } from "fs/promises";
 import { join } from "path";
-import { z } from "zod";
 
 import { db } from "@/db";
 import {
@@ -13,8 +12,8 @@ import {
 	transactions,
 	users,
 } from "@/db/schema";
-import { getTabagnssCode } from "@/features/users/constants";
-import { importUserRowSchema, type Tbk } from "@/features/users/schemas";
+import type { ImportReadyRow } from "@/features/users/import-parser";
+import type { Tbk } from "@/features/users/schemas";
 import { AppError } from "@/lib/errors";
 
 const UPLOAD_DIR = join(process.cwd(), "uploads", "avatars");
@@ -277,182 +276,83 @@ export class UserService {
 		await db.update(users).set({ isAsleep }).where(eq(users.id, userId));
 	}
 
-	static async importBatch(rows: z.infer<typeof importUserRowSchema>[]) {
-		let successCount = 0;
-		let skippedCount = 0;
-		const failCount = 0;
-		const skipped: string[] = [];
-		const errors: string[] = [];
+	/** Comptes existants qui empêchent l'import d'une ligne, par numéro de ligne. */
+	static async findImportConflicts(
+		rows: ImportReadyRow[],
+	): Promise<Map<number, string[]>> {
+		if (rows.length === 0) return new Map();
 
-		// Fetch default USER role
+		const emails = rows.flatMap(({ data }) => data.email || []);
+		const phones = rows.flatMap(({ data }) => data.phone || []);
+		const existingUsers = await db.query.users.findMany({
+			where: or(
+				inArray(
+					users.username,
+					rows.map((row) => row.username),
+				),
+				emails.length > 0 ? inArray(users.email, emails) : undefined,
+				phones.length > 0 ? inArray(users.phone, phones) : undefined,
+			),
+			columns: { username: true, email: true, phone: true },
+		});
+
+		const usernames = new Set(existingUsers.map((u) => u.username));
+		const ownerByEmail = new Map(existingUsers.map((u) => [u.email, u.username]));
+		const ownerByPhone = new Map(existingUsers.map((u) => [u.phone, u.username]));
+
+		return new Map(
+			rows.flatMap(({ line, username, data }): [number, string[]][] => {
+				const emailOwner = data.email && ownerByEmail.get(data.email);
+				const phoneOwner = data.phone && ownerByPhone.get(data.phone);
+				const conflicts = [
+					usernames.has(username) && `Identifiant ${username} déjà utilisé`,
+					emailOwner && `Email ${data.email} déjà utilisé par ${emailOwner}`,
+					phoneOwner && `Téléphone ${data.phone} déjà utilisé par ${phoneOwner}`,
+				].filter((conflict): conflict is string => !!conflict);
+				return conflicts.length > 0 ? [[line, conflicts]] : [];
+			}),
+		);
+	}
+
+	static async importBatch(rows: ImportReadyRow[]) {
 		const userRole = await db.query.roles.findFirst({
 			where: eq(roles.name, "USER"),
 		});
 		if (!userRole) throw new AppError("Rôle USER introuvable pour les imports");
 
-		// Prepare chunk data with metadata
-		const chunkDataWithMeta = rows.map((item) => {
-			const {
-				promss,
-				nums,
-				email,
-				phone,
-				nom,
-				prenom,
-				username: explicitUsername,
-			} = item;
-			let username = explicitUsername;
-
-			if (!username || username.trim() === "") {
-				username =
-					nums && nums.trim()
-						? `${nums}${promss}`.toLowerCase()
-						: `${prenom.trim().toLowerCase()}${nom.trim().toLowerCase()}`;
-			}
-			return { data: item, username: username!.toLowerCase() };
-		});
-
-		// Verify duplicates within the chunk itself
-		const seenUsernames = new Set();
-		const seenEmails = new Set();
-		const seenPhones = new Set();
-		const uniqueChunk: typeof chunkDataWithMeta = [];
-
-		for (const item of chunkDataWithMeta) {
-			let isDuplicate = false;
-			// Check implicit duplicates within the batch
-			if (seenUsernames.has(item.username)) {
-				skipped.push(`Doublon dans le lot (Username): ${item.username}`);
-				isDuplicate = true;
-			}
-			if (item.data.email && seenEmails.has(item.data.email)) {
-				skipped.push(`Doublon dans le lot (Email): ${item.data.email}`);
-				isDuplicate = true;
-			}
-			if (item.data.phone && seenPhones.has(item.data.phone)) {
-				skipped.push(`Doublon dans le lot (Téléphone): ${item.data.phone}`);
-				isDuplicate = true;
-			}
-
-			if (isDuplicate) {
-				skippedCount++;
-			}
-
-			if (!isDuplicate) {
-				seenUsernames.add(item.username);
-				if (item.data.email) seenEmails.add(item.data.email);
-				if (item.data.phone) seenPhones.add(item.data.phone);
-				uniqueChunk.push(item);
-			}
-		}
-
-		if (uniqueChunk.length === 0) {
-			return { successCount, skippedCount, failCount, skipped, errors };
-		}
-
-		// Database checks
-		const usernamesToCheck = uniqueChunk.map((u) => u.username);
-		const emailsToCheck = uniqueChunk
-			.map((u) => u.data.email)
-			.filter(Boolean) as string[];
-		const phonesToCheck = uniqueChunk
-			.map((u) => u.data.phone)
-			.filter(Boolean) as string[];
-
-		const existingUsers = await db.query.users.findMany({
-			where: or(
-				usernamesToCheck.length > 0
-					? inArray(users.username, usernamesToCheck)
-					: undefined,
-				emailsToCheck.length > 0
-					? inArray(users.email, emailsToCheck)
-					: undefined,
-				phonesToCheck.length > 0
-					? inArray(users.phone, phonesToCheck)
-					: undefined,
-			),
-			columns: {
-				username: true,
-				email: true,
-				phone: true,
-			},
-		});
-
-		const existingUsernames = new Set(existingUsers.map((u) => u.username));
-		const existingEmails = new Set(existingUsers.map((u) => u.email));
-		const existingPhones = new Set(
-			existingUsers.map((u) => u.phone).filter(Boolean),
-		);
-
-		const usersToInsert: (typeof users.$inferInsert)[] = [];
-		// Generate passwords/hashes
-		const passwordPromises = uniqueChunk.map(async (item) => {
-			if (existingUsernames.has(item.username)) {
-				return {
-					status: "skipped" as const,
-					reason: `Utilisateur déjà existant: ${item.username}`,
-				};
-			}
-			if (item.data.email && existingEmails.has(item.data.email)) {
-				return {
-					status: "skipped" as const,
-					reason: `Email déjà utilisé: ${item.data.email}`,
-				};
-			}
-			if (item.data.phone && existingPhones.has(item.data.phone)) {
-				return {
-					status: "skipped" as const,
-					reason: `Téléphone déjà utilisé: ${item.data.phone}`,
-				};
-			}
-
-			const password = Math.random().toString(36).slice(-10);
-			const hash = await bcrypt.hash(password, 10);
-			return { status: "resolved" as const, hash, item };
-		});
-
-		const results = await Promise.all(passwordPromises);
-
-		for (const res of results) {
-			if (res.status === "skipped") {
-				skippedCount++;
-				skipped.push(res.reason as string);
-			} else if (res.status === "resolved") {
-				const { hash, item } = res;
-				const {
-					nom,
-					prenom,
-					email,
-					phone,
-					bucque,
-					promss,
-					nums,
-					tabagnss,
-					balance,
-				} = item.data;
-				usersToInsert.push({
-					nom,
-					prenom,
-					email: email ? email.toLowerCase() : `${item.username}@gadzby.local`,
-					phone: phone || null,
-					bucque: bucque || null,
-					promss: promss.toUpperCase(),
-					nums: nums || null,
-					tabagnss: (getTabagnssCode(tabagnss) || "ME") as Tbk,
-					username: item.username,
-					passwordHash: hash,
+		const conflicts = await UserService.findImportConflicts(rows);
+		const usersToInsert = await Promise.all(
+			rows
+				.filter(({ line }) => !conflicts.has(line))
+				.map(async ({ username, data }) => ({
+					nom: data.nom,
+					prenom: data.prenom,
+					email: data.email || `${username}@gadzby.local`,
+					phone: data.phone || null,
+					bucque: data.bucque || null,
+					promss: data.promss,
+					nums: data.nums || null,
+					tabagnss: data.tabagnss,
+					username,
+					passwordHash: await bcrypt.hash(
+						Math.random().toString(36).slice(-10),
+						10,
+					),
 					roleId: userRole.id,
-					balance: Math.round((Number(balance) || 0) * 100),
-				});
-			}
-		}
+					balance: Math.round((data.balance ?? 0) * 100),
+				})),
+		);
 
 		if (usersToInsert.length > 0) {
 			await db.insert(users).values(usersToInsert);
-			successCount += usersToInsert.length;
 		}
 
-		return { successCount, skippedCount, failCount, skipped, errors };
+		return {
+			importedCount: usersToInsert.length,
+			errors: [...conflicts].map(
+				([line, reasons]) => `Ligne ${line} : ${reasons.join(", ")}`,
+			),
+		};
 	}
 
 	/**
