@@ -26,10 +26,19 @@ import {
 } from "./product-sort";
 import {
 	CreateProductInput,
+	createProductSchema,
 	deleteProductSchema,
 	UpdateProductInput,
+	updateProductSchema,
 } from "./schemas";
 import { getShopOrThrow, getUserShopPermissions } from "./utils";
+
+/** Seuls les produits à l'unité s'empruntent : les autres perdent leur caution. */
+function withConsistentDeposit<T extends UpdateProductInput>(data: T): T {
+	const isLendable = data.unit === undefined || data.unit === "unit";
+	if (isLendable && data.depositAmount !== null) return data;
+	return { ...data, depositAmount: null, loanDurationDays: null };
+}
 
 // Quantités vendues par produit pour un shop (tous les achats complétés).
 async function getProductSalesCounts(
@@ -203,6 +212,9 @@ export async function createProduct(
 	const session = await verifySession();
 	if (!session) return { error: "Non autorisé" };
 
+	const parsed = createProductSchema.safeParse(data);
+	if (!parsed.success) return { error: "Informations du produit invalides" };
+
 	try {
 		const shop = await getShopOrThrow(
 			shopSlug,
@@ -211,7 +223,11 @@ export async function createProduct(
 			SHOP_PERM.MANAGE_PRODUCTS,
 		);
 
-		await ShopService.createProduct(shop.id, data, session.userId);
+		await ShopService.createProduct(
+			shop.id,
+			withConsistentDeposit(parsed.data),
+			session.userId,
+		);
 
 		revalidatePath(`/shops/${shopSlug}/manage/products`);
 		return { success: true };
@@ -229,6 +245,9 @@ export async function updateProduct(
 	const session = await verifySession();
 	if (!session) return { error: "Non autorisé" };
 
+	const parsed = updateProductSchema.safeParse(data);
+	if (!parsed.success) return { error: "Informations du produit invalides" };
+
 	try {
 		const shop = await getShopOrThrow(
 			shopSlug,
@@ -237,7 +256,11 @@ export async function updateProduct(
 			SHOP_PERM.MANAGE_PRODUCTS,
 		);
 
-		await ShopService.updateProduct(shop.id, productId, data);
+		await ShopService.updateProduct(
+			shop.id,
+			productId,
+			withConsistentDeposit(parsed.data),
+		);
 
 		revalidatePath(`/shops/${shopSlug}/manage/products`);
 		return { success: true };

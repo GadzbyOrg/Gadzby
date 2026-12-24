@@ -2,12 +2,12 @@
 
 import { IconLoader2, IconTrash, IconUsers, IconWallet } from "@tabler/icons-react";
 import { useEffect } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-interface Product {
-    id: string;
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { type CartProduct, getCartTotals } from "@/features/shops/cart";
+
+interface Product extends CartProduct {
     name: string;
-    price: number;
 }
 
 interface CartSummaryProps {
@@ -58,17 +58,7 @@ export function CartSummary({
         }
     }, [famssEnabled, paymentSource, setPaymentSource]);
 
-    const cartTotal = Object.entries(cart).reduce((total, [key, qty]) => {
-        if (key.includes(':')) {
-            const [productId, variantId] = key.split(':');
-            const product = products.find(p => p.id === productId) as any;
-            const variant = product?.variants?.find((v: any) => v.id === variantId);
-            const price = variant?.price ?? (product ? Math.round(product.price * (variant?.quantity || 0)) : 0);
-            return total + (price * qty);
-        }
-        const product = products.find((p) => p.id === key);
-        return total + (product ? product.price * qty : 0);
-    }, 0);
+    const { items: itemsTotal, deposits: depositsTotal, total: cartTotal } = getCartTotals(cart, products);
 
     const selectedFams = clientFamss.find((f) => f.id === selectedFamsId);
 
@@ -126,6 +116,9 @@ export function CartSummary({
                                 <span className="flex-1">
                                     <div className="text-fg font-medium">{product.name} {variant && <span className="text-fg-muted text-xs font-normal">({variant.name})</span>}</div>
                                     <div className="text-xs text-fg-subtle">{(price / 100).toFixed(2)}€ x {qty}</div>
+                                    {product.depositAmount > 0 && (
+                                        <div className="text-xs text-amber-400">+ {(product.depositAmount / 100).toFixed(2)}€ de caution x {qty}</div>
+                                    )}
                                 </span>
                                 <div className="flex items-center gap-2">
                                     <span className="font-mono font-bold text-fg">
@@ -154,6 +147,19 @@ export function CartSummary({
                 <div className="text-fg-subtle text-sm mb-4 italic text-center py-4 border border-dashed border-border rounded-lg">
                     Panier vide
                 </div>
+            )}
+
+            {depositsTotal > 0 && (
+                <dl className="border-t border-border pt-3 mb-3 space-y-1 text-sm text-fg-muted">
+                    <div className="flex justify-between">
+                        <dt>Articles</dt>
+                        <dd className="font-mono">{(itemsTotal / 100).toFixed(2)}€</dd>
+                    </div>
+                    <div className="flex justify-between text-amber-400">
+                        <dt>Cautions (remboursées au retour)</dt>
+                        <dd className="font-mono">{(depositsTotal / 100).toFixed(2)}€</dd>
+                    </div>
+                </dl>
             )}
 
             <div className="border-t border-border pt-3 flex items-center justify-between mb-4">

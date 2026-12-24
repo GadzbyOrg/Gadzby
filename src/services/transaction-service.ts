@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -5,12 +6,14 @@ import {
 	events,
 	famsMembers,
 	famss,
+	productLoans,
 	products,
 	transactions,
 	users,
 } from "@/db/schema";
 import { AppError } from "@/lib/errors";
 
+import { buildLoanLines } from "./loan-lines";
 import { WebhookService } from "./webhook-service";
 
 // Infer the transaction type from the db instance
@@ -263,6 +266,12 @@ export class TransactionService {
 		performedByUserId: string,
 		isLinked: boolean
 	) {
+		// La caution suit l'emprunt : seul le retour de l'objet peut la rendre.
+		if (originalTx.type === "DEPOSIT" && originalTx.shopId) {
+			throw new AppError("Une caution se rend depuis la page Cautions de la boquette");
+		}
+		const isLoanFee = await TransactionService.isLoanFee(tx, originalTx);
+
 		// 1. Determine Reversal Amount logic
 		// If negative (spent), we add back. If positive (received), we subtract.
 		// So we subtract the original amount: - (-100) = +100. - (+100) = -100.
@@ -285,7 +294,8 @@ export class TransactionService {
 		if (
 			originalTx.productId &&
 			originalTx.quantity &&
-			originalTx.type === "PURCHASE"
+			originalTx.type === "PURCHASE" &&
+			!isLoanFee // Le stock d'un emprunt revient avec l'objet
 		) {
 			await tx
 				.update(products)
@@ -327,9 +337,24 @@ export class TransactionService {
 			.where(eq(transactions.id, originalTx.id));
 	}
 
+	/** Vrai si la ligne d'achat correspond aux frais d'un emprunt sous caution. */
+	private static async isLoanFee(
+		tx: DbTransaction,
+		{ id, type }: Pick<typeof transactions.$inferSelect, "id" | "type">
+	): Promise<boolean> {
+		if (type !== "PURCHASE") return false;
+		const loan = await tx.query.productLoans.findFirst({
+			where: eq(productLoans.feeTransactionId, id),
+			columns: { id: true },
+		});
+		return Boolean(loan);
+	}
+
 	/**
 	 * Process a shop purchase (multiple items).
 	 * Handles personal or family payment, stock updates, and event linking.
+	 * Les produits sous caution créent en plus une ligne DEPOSIT et des emprunts ;
+	 * `acceptDeposit` atteste que l'appelant a affiché la caution à l'acheteur.
 	 */
 	static async processShopPurchase(
 		shopId: string,
@@ -338,7 +363,8 @@ export class TransactionService {
 		items: { productId: string; quantity: number; variantId?: string }[],
 		paymentSource: "PERSONAL" | "FAMILY",
 		famsId?: string,
-		descriptionPrefix: string = "Achat"
+		descriptionPrefix: string = "Achat",
+		{ acceptDeposit = false }: { acceptDeposit?: boolean } = {}
 	) {
 		if (!items.length) throw new AppError("Panier vide");
 
@@ -362,6 +388,7 @@ export class TransactionService {
 
 			let totalAmount = 0;
 			const transactionRecords: (typeof transactions.$inferInsert)[] = [];
+			const loanRecords: (typeof productLoans.$inferInsert)[] = [];
 			const productsToUpdate: { id: string; stockDeduction: number; fcv: number }[] = [];
 
 			// 2. Prepare data
@@ -428,7 +455,34 @@ export class TransactionService {
 				const lineAmount = unitPrice * item.quantity;
 				totalAmount += lineAmount;
 
-				transactionRecords.push({
+				const isLoan = product.depositAmount !== null && product.depositAmount !== undefined;
+				// Un emprunt gratuit ne laisse que la ligne de caution.
+				const hasPurchaseLine = !isLoan || lineAmount > 0;
+				const purchaseId = randomUUID();
+
+				if (isLoan) {
+					if (!acceptDeposit) {
+						throw new AppError(
+							`${product.name} est soumis à une caution, qui doit être acceptée`
+						);
+					}
+					const { deposit, loans } = buildLoanLines({
+						product,
+						quantity: item.quantity,
+						variantId: item.variantId,
+						issuerId,
+						borrowerId: targetUserId,
+						walletSource: paymentSource,
+						famsId: paymentSource === "FAMILY" ? famsId ?? null : null,
+						feeTransactionId: hasPurchaseLine ? purchaseId : null,
+					});
+					totalAmount += Math.abs(deposit.amount);
+					transactionRecords.push(deposit);
+					loanRecords.push(...loans);
+				}
+
+				if (hasPurchaseLine) transactionRecords.push({
+					id: purchaseId,
 					amount: -lineAmount,
 					type: "PURCHASE" as const,
 					walletSource: paymentSource,
@@ -511,18 +565,24 @@ export class TransactionService {
 
 			// 5. Insert Transactions
 			await tx.insert(transactions).values(transactionRecords);
+			if (loanRecords.length > 0) {
+				await tx.insert(productLoans).values(loanRecords);
+			}
 
-			return { success: true, transactionRecords };
+			return {
+				success: true,
+				purchases: transactionRecords.filter((t) => t.type === "PURCHASE"),
+			};
 		});
 		
-		if (result.success && result.transactionRecords) {
+		if (result.success && result.purchases.length > 0) {
 			// Do not await the webhook to complete, treat it as a background job
 			WebhookService.dispatch("shop.purchase.created", {
 				shopId,
 				targetUserId,
 				paymentSource,
 				famsId,
-				transactions: result.transactionRecords.map(t => ({
+				transactions: result.purchases.map(t => ({
 					productId: t.productId,
 					variantId: t.productVariantId,
 					quantity: t.quantity,
@@ -637,6 +697,10 @@ export class TransactionService {
 				originalTx.status === "PENDING"
 			)
 				throw new AppError("Transaction non modifiable (déjà annulée ou échouée)");
+			if (newQuantity > 0 && (await TransactionService.isLoanFee(tx, originalTx)))
+				throw new AppError(
+					"La quantité d'un emprunt sous caution ne peut pas être modifiée"
+				);
 
 			if (newQuantity === 0) {
 				// Full cancellation

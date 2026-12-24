@@ -66,7 +66,7 @@ Débite le solde **personnel** de l'utilisateur connecté pour des produits d'un
 
 - la boutique doit être active et avoir le **libre-service activé** ;
 - chaque produit doit appartenir à cette boutique et être **autorisé en libre-service** (`allowSelfService`) ;
-- le solde doit couvrir le total.
+- le solde doit couvrir le total, cautions comprises.
 
 Le stock est décrémenté et un événement [`shop.purchase.created`](../guides/webhooks.md) est envoyé.
 
@@ -89,6 +89,7 @@ POST /api/v1/me/purchases
 | `items[].productId` | UUID | Oui | Produit. |
 | `items[].quantity` | integer | Oui | Quantité, entier strictement positif. |
 | `items[].variantId` | UUID | Non | Variante du produit (ex. demi, pinte). |
+| `acceptDeposit` | boolean | Non | `true` si vous avez affiché la caution à l'acheteur. Requis dès qu'un article a un `depositAmount`, voir [Produits sous caution](./achats.md#produits-sous-caution). |
 
 Le paiement par Fam'ss n'est pas disponible sur cet endpoint.
 
@@ -131,6 +132,8 @@ Dans l'historique, chaque ligne a pour libellé `[API - <nom de la clé>] Achat 
 | `400` | `Invalid payload` | Corps non conforme, avec `details` (voir [Erreurs](../guides/erreurs.md#erreurs-de-validation)). |
 | `400` | `Certains produits ne sont pas disponibles en self-service` | Produit inexistant, d'une autre boutique ou non autorisé en libre-service. |
 | `400` | `Variante invalide pour <produit>` | `variantId` qui n'appartient pas au produit. |
+| `400` | `<produit> est soumis à une caution, qui doit être acceptée` | `acceptDeposit` absent ou `false`. |
+| `400` | `<produit> s'emprunte uniquement à l'unité` / `Maximum 20 emprunts de <produit> à la fois` | Quantité ou variante refusée pour un produit sous caution. |
 | `400` | `Solde insuffisant` | Solde trop faible. |
 | `400` | `Idempotency key already used for a different request` | Clé d'idempotence réutilisée avec un autre corps. |
 | `401` | `Missing X-User-Token header` / `Invalid or expired user token` / `User account is disabled` | Voir [Authentification](../guides/authentification.md#erreurs-dauthentification). |

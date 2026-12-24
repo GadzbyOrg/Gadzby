@@ -24,6 +24,8 @@ type Product = {
     allowSelfService: boolean | null;
     unit: string;
     fcv: number;
+    depositAmount?: number | null;
+    loanDurationDays?: number | null;
     variants?: {
         id: string;
         name: string;
@@ -94,6 +96,10 @@ export default function ProductForm({ shopSlug, categories, product }: ProductFo
                 price: v.price ? Math.round(parseFloat(v.price.toString()) * 100) : undefined
             }));
 
+        const depositInput = (formData.get("depositAmount") as string | null) ?? "";
+        const durationInput = (formData.get("loanDurationDays") as string | null) ?? "";
+        const hasDeposit = unit === "unit" && parseFloat(depositInput) > 0;
+
         const data = {
             name: formData.get("name") as string,
             description: formData.get("description") as string,
@@ -104,6 +110,8 @@ export default function ProductForm({ shopSlug, categories, product }: ProductFo
             categoryId: formData.get("categoryId") as string,
             allowSelfService: formData.get("allowSelfService") === "on",
             variants: unit !== "unit" ? validVariants : undefined,
+            depositAmount: hasDeposit ? Math.round(parseFloat(depositInput) * 100) : null,
+            loanDurationDays: hasDeposit && durationInput ? parseInt(durationInput, 10) : null,
         };
 
         try {
@@ -305,6 +313,51 @@ export default function ProductForm({ shopSlug, categories, product }: ProductFo
                         Autoriser en libre-service
                     </label>
                 </div>
+
+                {/* Caution */}
+                {unit === "unit" && (
+                    <fieldset className="pt-6 border-t border-border">
+                        <legend className="sr-only">Caution</legend>
+                        <h3 className="text-lg font-medium text-fg">Caution</h3>
+                        <p className="text-sm text-fg-muted mb-4">
+                            Pour un objet à rendre (livre, jeu, outil…). Débitée en plus du prix et remboursée au retour.
+                            Mets le prix à 0 € pour un emprunt gratuit.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="depositAmount" className="block text-sm font-medium text-fg-muted mb-1">
+                                    Montant (€)
+                                </label>
+                                <Input
+                                    type="number"
+                                    name="depositAmount"
+                                    id="depositAmount"
+                                    step="0.01"
+                                    min="0"
+                                    placeholder="Pas de caution"
+                                    defaultValue={product?.depositAmount ? (product.depositAmount / 100).toFixed(2) : ""}
+                                    className="px-4 py-2"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="loanDurationDays" className="block text-sm font-medium text-fg-muted mb-1">
+                                    À rendre sous (jours)
+                                </label>
+                                <Input
+                                    type="number"
+                                    name="loanDurationDays"
+                                    id="loanDurationDays"
+                                    step="1"
+                                    min="1"
+                                    max="3650"
+                                    placeholder="Sans échéance"
+                                    defaultValue={product?.loanDurationDays ?? ""}
+                                    className="px-4 py-2"
+                                />
+                            </div>
+                        </div>
+                    </fieldset>
+                )}
 
                 {/* Variants Section */}
                 {unit !== 'unit' && (

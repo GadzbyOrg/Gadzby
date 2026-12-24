@@ -88,7 +88,7 @@ export default async function ShopProductsPage({
 						action={importProducts}
 						triggerLabel="Importer Excel"
 						modalTitle="Importer des produits"
-						expectedFormat="Nom, Prix d'achat, Stock, Catégorie"
+						expectedFormat="Nom, Prix d'achat, Stock, Catégorie, Caution, Durée d'emprunt (jours)"
 						fileName="import_produits"
 						additionalData={{ slug }}
 					/>

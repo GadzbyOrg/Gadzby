@@ -7,6 +7,7 @@ import { join } from "path";
 import { db } from "@/db";
 import {
 	famsMembers,
+	productLoans,
 	roles,
 	shopUsers,
 	transactions,
@@ -218,6 +219,19 @@ export class UserService {
 			if (user.balance != 0) {
 				throw new AppError(
 					"Impossible de supprimer un utilisateur avec un solde positif.",
+				);
+			}
+
+			const activeLoan = await tx.query.productLoans.findFirst({
+				where: and(
+					eq(productLoans.borrowerId, userId),
+					eq(productLoans.status, "ACTIVE"),
+				),
+				columns: { id: true },
+			});
+			if (activeLoan) {
+				throw new AppError(
+					"Impossible de supprimer un utilisateur avec un emprunt sous caution en cours.",
 				);
 			}
 

@@ -48,6 +48,8 @@ export async function GET(
 				stock: true,
 				unit: true,
 				allowSelfService: true,
+				depositAmount: true,
+				loanDurationDays: true,
 				categoryId: true,
 			},
 			with: {
