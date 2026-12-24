@@ -22,7 +22,7 @@ export type ActionSuccess<T> = {
 
 export type ActionResult<T> = Promise<ActionError | ActionSuccess<T>>;
 
-type ActionOptions = {
+type ActionOptions<TInput = unknown> = {
 	permissions?: string[];
 	requireAdmin?: boolean; // Shortcut for ADMIN_ACCESS or ADMIN role check depending on app logic
 	/**
@@ -31,6 +31,8 @@ type ActionOptions = {
 	 * survit pas au build de production (chunks minifiés).
 	 */
 	name?: string;
+	/** Remplace le payload écrit dans le log d'audit (ex : fichiers contenant des données personnelles). */
+	logPayload?: (data: TInput) => unknown;
 };
 
 /** Longueur max d'un message d'erreur écrit dans le log d'audit. */
@@ -113,7 +115,7 @@ export function authenticatedAction<T extends z.ZodType, R>(
 			session: NonNullable<Awaited<ReturnType<typeof verifySession>>>;
 		},
 	) => Promise<R | { error: string } | { success: string; data?: R }>,
-	options: ActionOptions = {},
+	options: ActionOptions<z.infer<T>> = {},
 ) {
 	const actionName = options.name ?? "UnnamedAction";
 
@@ -198,6 +200,10 @@ export function authenticatedAction<T extends z.ZodType, R>(
 			};
 		}
 
+		const loggedPayload = options.logPayload
+			? options.logPayload(parsed.data)
+			: parsed.data;
+
 		// 4. Run Handler
 		try {
 			const result = await handler(parsed.data, { session });
@@ -207,14 +213,14 @@ export function authenticatedAction<T extends z.ZodType, R>(
 			logAction({
 				userId: session.userId,
 				actionName,
-				payload: parsed.data,
+				payload: loggedPayload,
 				status: isErrorResult ? "ERROR" : "SUCCESS",
 				errorMessage: isErrorResult ? (result as any).error : undefined,
 			});
 
 			return result;
 		} catch (error: any) {
-			return handleActionThrow(error, actionName, session.userId, parsed.data);
+			return handleActionThrow(error, actionName, session.userId, loggedPayload);
 		}
 	};
 }

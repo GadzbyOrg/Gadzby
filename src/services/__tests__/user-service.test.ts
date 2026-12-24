@@ -424,109 +424,88 @@ describe("UserService", () => {
 		});
 	});
 
-	describe("importBatch", () => {
-		test("should import valid users", async () => {
+	describe("import", () => {
+		const importRow = (overrides: Record<string, unknown> = {}) => ({
+			line: 2,
+			username: "87me226",
+			data: {
+				nom: "Doe",
+				prenom: "Jane",
+				email: "jane@example.com",
+				phone: "0612345678",
+				bucque: "",
+				promss: "ME226",
+				nums: "87",
+				tabagnss: "ME" as const,
+				balance: 12.5,
+			},
+			...overrides,
+		});
+
+		beforeEach(() => {
+			vi.mocked(db.insert).mockReset();
 			vi.mocked(db.query.roles.findFirst).mockResolvedValue({
 				id: "role-user",
 			} as any);
-			vi.mocked(db.query.users.findMany).mockResolvedValue([]); // No duplicates in DB
+		});
 
+		test("imports valid users", async () => {
+			vi.mocked(db.query.users.findMany).mockResolvedValue([]);
 			const mockInsert = mockDbChain();
 			vi.mocked(db.insert).mockReturnValue(mockInsert as any);
 
-			const rows = [
-				{
-					nom: "Doe",
-					prenom: "Jane",
+			const result = await UserService.importBatch([importRow()]);
+
+			expect(result).toEqual({ importedCount: 1, errors: [] });
+			expect(mockInsert.values).toHaveBeenCalledWith([
+				expect.objectContaining({
+					username: "87me226",
 					email: "jane@example.com",
-					promss: "223",
 					tabagnss: "ME",
-					// other optional fields can be missing or null
-					phone: null,
-					bucque: null,
-					nums: null,
-				},
-			];
-
-			const result = await UserService.importBatch(rows as any);
-
-			expect(result.successCount).toBe(1);
-			expect(result.failCount).toBe(0);
-			expect(db.insert).toHaveBeenCalled();
-			expect(mockInsert.values).toHaveBeenCalledWith(
-				expect.arrayContaining([
-					expect.objectContaining({
-						nom: "Doe",
-						email: "jane@example.com",
-					}),
-				]),
-			);
+					nums: "87",
+					balance: 1250,
+				}),
+			]);
 		});
 
-		test("should skip duplicates in DB", async () => {
-			vi.mocked(db.query.roles.findFirst).mockResolvedValue({
-				id: "role-user",
-			} as any);
-			// Simulate existing user
+		test("generates a local email when the cell is empty", async () => {
+			vi.mocked(db.query.users.findMany).mockResolvedValue([]);
+			const mockInsert = mockDbChain();
+			vi.mocked(db.insert).mockReturnValue(mockInsert as any);
+			const row = importRow();
+
+			await UserService.importBatch([
+				{ ...row, data: { ...row.data, email: "" } },
+			]);
+
+			expect(mockInsert.values).toHaveBeenCalledWith([
+				expect.objectContaining({ email: "87me226@gadzby.local" }),
+			]);
+		});
+
+		test("does not insert a user that already exists", async () => {
 			vi.mocked(db.query.users.findMany).mockResolvedValue([
-				{
-					username: "janedoe", // computed username for Jane Doe
-					email: "jane@example.com",
-				},
+				{ username: "janedoe", email: "jane@example.com", phone: null },
 			] as any);
 
-			const rows = [
-				{
-					nom: "Doe",
-					prenom: "Jane",
-					email: "jane@example.com",
-					promss: "223",
-					tabagnss: "ME",
-				},
-			];
+			const result = await UserService.importBatch([importRow()]);
 
-			const result = await UserService.importBatch(rows as any);
-
-			expect(result.successCount).toBe(0);
-			expect(result.skippedCount).toBe(1); // Should be skipped due to existing user
-			expect(result.skipped[0]).toContain("déjà existant");
+			expect(result.importedCount).toBe(0);
+			expect(result.errors[0]).toContain("Ligne 2");
+			expect(result.errors[0]).toContain("jane@example.com");
+			expect(result.errors[0]).toContain("janedoe");
+			expect(db.insert).not.toHaveBeenCalled();
 		});
 
-		test("should handle duplicates within the batch", async () => {
-			vi.mocked(db.query.roles.findFirst).mockResolvedValue({
-				id: "role-user",
-			} as any);
-			vi.mocked(db.query.users.findMany).mockResolvedValue([]);
+		test.each([
+			["username", { username: "87me226", email: "x@example.com", phone: null }],
+			["phone", { username: "x", email: "x@example.com", phone: "0612345678" }],
+		])("finds a conflict on %s", async (_field, existing) => {
+			vi.mocked(db.query.users.findMany).mockResolvedValue([existing] as any);
 
-			const mockInsert = mockDbChain();
-			vi.mocked(db.insert).mockReturnValue(mockInsert as any);
+			const conflicts = await UserService.findImportConflicts([importRow()]);
 
-			const rows = [
-				{
-					nom: "Doe",
-					prenom: "Jane",
-					email: "jane@example.com",
-					promss: "223",
-					tabagnss: "ME",
-				},
-				{
-					nom: "Doe", // Duplicate of above (same computed username/email)
-					prenom: "Jane",
-					email: "jane@example.com",
-					promss: "223",
-					tabagnss: "ME",
-				},
-			];
-
-			const result = await UserService.importBatch(rows as any);
-
-			// First one is valid, second one internal duplicate
-			// Actually, my implementation checks implicit duplicates FIRST before even DB check.
-			// If internal duplicate, it is added to skipped count and not added to uniqueChunk.
-
-			expect(result.successCount).toBe(1);
-			expect(result.skippedCount).toBe(1);
-			expect(result.skipped[0]).toContain("Doublon dans le lot");
+			expect(conflicts.get(2)).toHaveLength(1);
 		});
 	});
 

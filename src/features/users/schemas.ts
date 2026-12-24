@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { TABAGNSS_CODES } from "./constants";
 
 export const tbkSchema = z.enum(TABAGNSS_CODES);
@@ -71,25 +72,29 @@ export const changeSelfPasswordSchema = z
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 
 export const importUserRowSchema = z.object({
-	nom: z.string().trim().min(1),
-	prenom: z.string().trim().min(1),
-	email: z.string().trim().email().toLowerCase().optional().or(z.literal("")),
+	nom: z.string().trim().min(1, "Nom vide"),
+	prenom: z.string().trim().min(1, "Prenom vide"),
+	email: z
+		.string()
+		.trim()
+		.email("Email invalide")
+		.toLowerCase()
+		.optional()
+		.or(z.literal("")),
 	phone: z.string().trim().optional().or(z.literal("")),
 	bucque: z.string().trim().optional().or(z.literal("")),
-	promss: z.string().trim().min(1).toUpperCase(), // Can be number in excel, will handle conv
-	nums: z.string().trim().optional().or(z.literal("")), // Can be number
-	tabagnss: z.string().trim().min(1), // Checked later during transform
+	promss: z.string().trim().min(1, "Promss vide").toUpperCase(),
+	nums: z.string().trim().optional().or(z.literal("")),
+	tabagnss: z.string().trim(), // Converti en code campus par import-parser
 	username: z.string().trim().optional().or(z.literal("")),
-	balance: z.number().optional(),
+	balance: z.number("Balance illisible").optional(),
 });
+
+export type ImportUserRow = z.infer<typeof importUserRowSchema>;
 
 export const toggleUserStatusSchema = z.object({
 	userId: z.uuid(),
 	isAsleep: z.boolean(),
-});
-
-export const importUsersSchema = z.object({
-	file: z.instanceof(File, { message: "Fichier requis" }),
 });
 
 export const adminDeleteUserSchema = z.object({
@@ -97,7 +102,12 @@ export const adminDeleteUserSchema = z.object({
 });
 
 export const importUsersBatchSchema = z.object({
-	rows: z.array(z.record(z.string(), z.any())),
+	rows: z.array(
+		z.object({
+			line: z.number().int(),
+			values: z.record(z.string(), z.unknown()),
+		}),
+	),
 });
 
 export const renamePromssSchema = z.object({
