@@ -15,7 +15,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const { year } = await params;
-	return { title: `Récap ${year} | Gadzby` };
+	return { title: `Récap ${year}` };
 }
 
 export default async function RetroPage({ params }: PageProps) {

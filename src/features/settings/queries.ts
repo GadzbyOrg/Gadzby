@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { cache } from "react";
 
 import { db } from "@/db";
 import { systemSettings } from "@/db/schema/settings";
@@ -7,8 +8,9 @@ import { systemSettings } from "@/db/schema/settings";
  * Public query to get the campus name from system settings.
  * Falls back to the CAMPUS_NAME environment variable.
  * Does NOT require authentication — safe for use on the login page.
+ * Cached per request: the root layout reads it for the title of every page.
  */
-export async function getCampusName(): Promise<string> {
+export const getCampusName = cache(async (): Promise<string> => {
 	try {
 		const setting = await db.query.systemSettings.findFirst({
 			where: eq(systemSettings.key, "campus_name"),
@@ -20,7 +22,7 @@ export async function getCampusName(): Promise<string> {
 		console.error("Failed to fetch campus name:", error);
 		return process.env.CAMPUS_NAME ?? "";
 	}
-}
+});
 
 /**
  * Public query to get the login page MOTD from system settings.
