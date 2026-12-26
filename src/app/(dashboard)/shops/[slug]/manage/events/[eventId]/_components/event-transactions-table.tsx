@@ -43,6 +43,7 @@ export function EventTransactionsTable({
 	}, [slug, eventId, page]);
 
 	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- rechargement des données au changement de page
 		fetchTransactions();
 	}, [fetchTransactions]);
 
@@ -50,7 +51,7 @@ export function EventTransactionsTable({
 		<div className="space-y-4">
 			<div className="flex items-center justify-between">
 				<h3 className="text-lg font-medium text-fg">
-					Transactions de l'événement
+					Transactions de l&apos;événement
 				</h3>
 				<button
 					onClick={fetchTransactions}

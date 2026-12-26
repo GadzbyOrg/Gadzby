@@ -40,11 +40,6 @@ type ProductFormProps = {
     product?: Product; // If provided, we are in edit mode
 };
 
-const initialState = {
-    error: "",
-    success: false
-};
-
 export default function ProductForm({ shopSlug, categories, product }: ProductFormProps) {
     const router = useRouter();
     const [isPending, setIsPending] = useState(false);
@@ -128,7 +123,7 @@ export default function ProductForm({ shopSlug, categories, product }: ProductFo
                 router.push(`/shops/${shopSlug}/manage/products`);
                 router.refresh();
             }
-        } catch (err) {
+        } catch {
             setError("Une erreur est survenue");
         } finally {
             setIsPending(false);

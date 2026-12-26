@@ -2,8 +2,8 @@
 
 import { IconSchool } from "@tabler/icons-react";
 
-import { TABAGNSS_OPTIONS } from "@/features/users/constants";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TABAGNSS_OPTIONS } from "@/features/users/constants";
 
 export { TABAGNSS_OPTIONS };
 

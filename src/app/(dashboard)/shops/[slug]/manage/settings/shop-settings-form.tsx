@@ -134,7 +134,7 @@ export function ShopSettingsForm({
 				<div className="min-w-0 space-y-1">
 					<div className="font-medium text-fg">Déconnecter après achat</div>
 					<div className="text-sm text-fg-muted">
-						Déconnecte automatiquement l'utilisateur du shop après avoir validé un panier en self-service.
+						Déconnecte automatiquement l&apos;utilisateur du shop après avoir validé un panier en self-service.
 					</div>
 				</div>
 				<button

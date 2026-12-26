@@ -2,16 +2,15 @@
 
 import { useState } from "react";
 
+import { ErrorDialog } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+//TODO: Use standard User search instead (/components/user-search)
+import { UserSearch } from "@/components/user-search";
 import {
 	addShopMember,
 	removeShopMember,
 	updateShopMemberRole,
 } from "@/features/shops/actions";
-import { ErrorDialog } from "@/components/ui/dialog";
-
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-//TODO: Use standard User search instead (/components/user-search)
-import { UserSearch } from "@/components/user-search";
 
 interface ShopMember {
 	role: string;

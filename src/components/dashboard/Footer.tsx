@@ -4,8 +4,10 @@ import { IconBrandGithub, IconBrandWhatsapp, IconBug, IconCode, IconMail, IconPa
 import Link from "next/link";
 import Script from "next/script";
 import React, { useState } from "react";
-import packageJson from "../../../package.json";
+
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
+import packageJson from "../../../package.json";
 
 export function Footer() {
 	const [contactOpen, setContactOpen] = useState(false);

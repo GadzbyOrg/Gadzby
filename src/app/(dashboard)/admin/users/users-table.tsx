@@ -15,10 +15,9 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { PromssSelector } from "@/components/promss-selector";
-import { ErrorDialog } from "@/components/ui/dialog";
 import {
 	Select,
 	SelectContent,
@@ -27,7 +26,6 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { UserAvatar } from "@/components/user-avatar";
-import { toggleUserStatusAction } from "@/features/users/actions";
 
 import { CreateUserForm } from "./create-user-form";
 import { ImportUsersModal } from "./import-users-modal";
@@ -239,8 +237,6 @@ export function UsersTable({
 	const [viewHistoryUser, setViewHistoryUser] = useState<User | null>(null);
 	const [showCreateModal, setShowCreateModal] = useState(false);
 	const [renamingPromss, setRenamingPromss] = useState<string | null>(null);
-	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-	const [isPending, startTransition] = useTransition();
 
 	const handleSearch = (term: string) => {
 		const params = new URLSearchParams(searchParams);
@@ -289,24 +285,6 @@ export function UsersTable({
 		router.replace(`${pathname}?${params.toString()}`);
 	};
 
-	const handleToggleStatus = async (userId: string, currentStatus: boolean) => {
-		if (
-			!confirm(
-				currentStatus
-					? "Voulez-vous réactiver cet utilisateur ?"
-					: "Voulez-vous désactiver cet utilisateur ?",
-			)
-		)
-			return;
-		startTransition(async () => {
-			const res = await toggleUserStatusAction({
-				userId,
-				isAsleep: !currentStatus,
-			});
-			if (res.error) setErrorMsg(res.error);
-		});
-	};
-
 	const handleStatusFilter = (status: string) => {
 		const params = new URLSearchParams(searchParams);
 		if (status && status !== "all") params.set("status", status);
@@ -324,8 +302,6 @@ export function UsersTable({
 
 	return (
 		<div className="space-y-4">
-			<ErrorDialog message={errorMsg} onClose={() => setErrorMsg(null)} />
-
 			{/* Toolbar */}
 			<div className="flex flex-col md:flex-row gap-3">
 				{/* Search */}

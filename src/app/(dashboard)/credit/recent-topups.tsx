@@ -49,6 +49,7 @@ export async function RecentTopups() {
 
   if (recentTopups.length === 0) return null;
 
+  // eslint-disable-next-line react-hooks/purity -- composant serveur : rendu une fois par requête
   const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
 
   return (

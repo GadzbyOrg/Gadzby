@@ -57,7 +57,7 @@ export function ApiKeysSettings({ apiKeys }: ApiKeyListProps) {
 				<div>
 					<h3 className="text-lg font-medium text-fg">Clés API</h3>
 					<p className="text-sm text-fg-muted">
-						Gérez les clés d'accès pour les applications tierces.
+						Gérez les clés d&apos;accès pour les applications tierces.
 					</p>
 				</div>
 			</div>

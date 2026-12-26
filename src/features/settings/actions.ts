@@ -110,7 +110,6 @@ export const testEmailConfigAction = authenticatedAction(
         }
 
         // Prepare config object excluding testEmail
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { testEmail: _, ...configData } = data;
 
         try {

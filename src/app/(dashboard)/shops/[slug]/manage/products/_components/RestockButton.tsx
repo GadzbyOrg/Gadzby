@@ -35,7 +35,7 @@ export default function RestockButton({ shopSlug, productId, productName, curren
                 setIsOpen(false);
                 setQuantity("");
             }
-        } catch (err) {
+        } catch {
             setError("Une erreur est survenue");
         } finally {
             setIsLoading(false);

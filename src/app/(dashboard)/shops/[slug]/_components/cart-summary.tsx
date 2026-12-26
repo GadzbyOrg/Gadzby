@@ -198,7 +198,7 @@ export function CartSummary({
                                     }`}
                             >
                                 <IconUsers className="h-4 w-4 mr-1.5" />
-                                Fam'ss
+                                Fam&apos;ss
                             </button>
                         </div>
                     )}

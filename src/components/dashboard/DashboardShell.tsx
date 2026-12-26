@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
@@ -47,8 +46,6 @@ export function DashboardShell({
 	shops: ShopProp[];
 	campusName?: string;
 }) {
-	const pathname = usePathname();
-
 	const formatPrice = (cents: number) => (cents / 100).toFixed(2) + " €";
 
 	return (

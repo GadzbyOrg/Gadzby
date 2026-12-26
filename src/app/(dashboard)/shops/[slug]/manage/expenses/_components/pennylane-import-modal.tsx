@@ -56,7 +56,7 @@ export function PennylaneImportModal({ shopSlug }: { shopSlug: string }) {
                 // Select all by default
                 setSelectedIds(new Set(result.candidates.map((c: Candidate) => c.id)));
             }
-        } catch (e) {
+        } catch {
             setError("Erreur lors du chargement des factures.");
         } finally {
             setLoading(false);
@@ -94,7 +94,7 @@ export function PennylaneImportModal({ shopSlug }: { shopSlug: string }) {
                 });
                 setOpen(false);
             }
-        } catch (e) {
+        } catch {
             toast({
                 variant: "destructive",
                 title: "Erreur",

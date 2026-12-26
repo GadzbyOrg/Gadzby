@@ -735,10 +735,6 @@ export class TransactionService {
 
 			// Update Balance (Consume again)
 			if (originalTx.walletSource === "FAMILY" && originalTx.famsId) {
-				const fam = await tx.query.famss.findFirst({
-					where: eq(famss.id, originalTx.famsId),
-					columns: { balance: true },
-				});
 				await tx
 					.update(famss)
 					.set({ balance: sql`${famss.balance} + ${newAmount}` }) // newAmount is negative

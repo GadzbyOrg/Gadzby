@@ -15,6 +15,7 @@ export default async function TopUpPage() {
 
 	// Cancel any PENDING TOPUP transactions older than 30 minutes —
 	// these were abandoned when the user left the provider checkout page.
+	// eslint-disable-next-line react-hooks/purity -- composant serveur : rendu une fois par requête
 	const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
 	await db
 		.update(transactions)

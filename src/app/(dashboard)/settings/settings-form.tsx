@@ -9,8 +9,8 @@ import {
 import { IconLayoutDashboard } from "@tabler/icons-react";
 import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { updateUserAction } from "@/features/users/actions";
 import { cn } from "@/lib/utils";
 

@@ -20,7 +20,7 @@ export default async function ShopSettingsPage({
 		redirect(`/shops/${slug}`);
 	}
 
-	const { shop, role } = access;
+	const { role } = access;
 
 	// Fetch full shop data including all members for the team manager
 	const { shop: fullShop } = await getShopBySlug({ slug });
@@ -49,7 +49,7 @@ export default async function ShopSettingsPage({
 					Paramètres du Shop
 				</h1>
 				<p className="text-fg-muted">
-					Configuration et gestion de l'équipe pour {fullShop.name}.
+					Configuration et gestion de l&apos;équipe pour {fullShop.name}.
 				</p>
 			</header>
 
@@ -76,7 +76,7 @@ export default async function ShopSettingsPage({
 					role === "ADMIN") && (
 						<section>
 							<h2 className="text-xl font-semibold text-fg mb-4">
-								Gestion de l'équipe
+								Gestion de l&apos;équipe
 							</h2>
 							<ShopTeamManager
 								slug={fullShop.slug}

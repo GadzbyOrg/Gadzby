@@ -39,7 +39,7 @@ export default async function middleware(req: NextRequest) {
 					return response;
 				}
 			}
-		} catch (err) {
+		} catch {
 			const response = NextResponse.redirect(new URL("/login", req.url));
 			response.cookies.delete(COOKIE_NAME);
 			return response;

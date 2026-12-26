@@ -75,7 +75,6 @@ export const getShops = authenticatedActionNoInput(async ({ session }) => {
 		const canManage = Object.values(permissions).some(Boolean);
 
 		if (isVisible) {
-			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { products: _products, ...shopData } = shop;
 			result.push({
 				...shopData,
@@ -120,7 +119,7 @@ export const getAdminShops = authenticatedActionNoInput(async ({ session }) => {
 
 export const getShopBySlug = authenticatedAction(
 	getShopBySlugSchema,
-	async ({ slug }, { session }) => {
+	async ({ slug }) => {
 		const shop = await db.query.shops.findFirst({
 			where: eq(shops.slug, slug),
 			with: {

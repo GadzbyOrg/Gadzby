@@ -5,6 +5,7 @@ import { IconChevronDown } from "@tabler/icons-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+
 import { Checkbox } from "./checkbox"
 
 export interface MultiSelectOption {

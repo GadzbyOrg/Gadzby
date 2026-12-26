@@ -4,8 +4,8 @@ import { IconCurrencyEuro, IconSearch, IconWallet } from "@tabler/icons-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useDebounce } from "use-debounce";
 
-import { UserAvatar } from "@/components/user-avatar";
 import { Input } from "@/components/ui/input";
+import { UserAvatar } from "@/components/user-avatar";
 import { transferMoneyAction } from "@/features/transactions/actions";
 import { searchUsersPublicAction } from "@/features/users/actions";
 

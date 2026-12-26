@@ -5,7 +5,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { IconCheck, IconChevronDown, IconChevronRight, IconGripVertical, IconPencil, IconPlus, IconTrash, IconX } from "@tabler/icons-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { deleteCategory, updateCategory, updateProductsOrder } from "@/features/shops/products";
 
@@ -196,14 +196,19 @@ function CategoryGroup({
     const [error, setError] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    useEffect(() => {
+    // Resync local order when the server sends a new product list
+    const [prevInitialProducts, setPrevInitialProducts] = useState(initialProducts);
+    if (initialProducts !== prevInitialProducts) {
+        setPrevInitialProducts(initialProducts);
         setProducts(initialProducts);
-    }, [initialProducts]);
+    }
 
     // Reset edited name if categoryName changes (e.g. after successful save)
-    useEffect(() => {
+    const [prevCategoryName, setPrevCategoryName] = useState(categoryName);
+    if (categoryName !== prevCategoryName) {
+        setPrevCategoryName(categoryName);
         setEditedName(categoryName);
-    }, [categoryName]);
+    }
 
     const handleDeleteCategory = async (e: React.MouseEvent) => {
         e.stopPropagation();

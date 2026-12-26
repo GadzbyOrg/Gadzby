@@ -526,7 +526,7 @@ export class UserService {
 		const searchPattern = `%${query}%`;
 
 		return await db.query.users.findMany({
-			where: (users, { or, and, ilike, ne, eq }) => {
+			where: (users, { or, and, ilike, eq }) => {
 				const conditions = [
 					eq(users.isDeleted, false),
 					eq(users.isAsleep, false),

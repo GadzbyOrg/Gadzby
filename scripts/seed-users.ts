@@ -173,7 +173,6 @@ async function main() {
 		else if ((user.roles as readonly string[]).includes("ZiFoy'ss")) roleId = zifoyRole.id;
 		else if ((user.roles as readonly string[]).includes("TRESORIER")) roleId = tresorierRole.id;
 
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		const { roles: _roles, ...userData } = user;
 
 		if (existingUser) {

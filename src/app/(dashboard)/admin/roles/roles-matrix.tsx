@@ -3,7 +3,6 @@
 import { IconCheck, IconChevronDown, IconChevronUp, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { roleSchema } from "@/features/roles/schemas";
 
 import { createRoleAction, deleteRoleAction, updateRoleAction } from "@/features/roles/actions";
 import { AVAILABLE_PERMISSIONS, PERMISSIONS_META } from "@/features/roles/schemas";

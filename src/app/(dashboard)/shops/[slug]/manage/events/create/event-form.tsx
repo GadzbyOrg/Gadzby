@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ShoppingBag, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { DatePicker } from "@/components/ui/date-picker";
@@ -207,7 +207,7 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 		});
 	};
 
-	const type = form.watch("type");
+	const type = useWatch({ control: form.control, name: "type" });
 
 	return (
 		<div className="bg-elevated border border-border p-4 md:p-6 rounded-lg max-w-2xl">
@@ -218,7 +218,7 @@ export function EventForm({ shopId, slug, initialData }: EventFormProps) {
 				{/* Type */}
 				<div className="flex flex-col gap-3">
 					<label className="text-sm font-medium text-fg">
-						Type d'événement
+						Type d&apos;événement
 					</label>
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						{/* Commercial Card */}

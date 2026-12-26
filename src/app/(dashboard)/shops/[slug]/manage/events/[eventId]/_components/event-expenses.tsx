@@ -4,8 +4,8 @@ import { IconLink, IconLoader2,IconUnlink } from '@tabler/icons-react';
 import { useState, useTransition } from 'react';
 
 import { Input } from "@/components/ui/input";
-import { useToast } from "@/components/ui/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/components/ui/use-toast";
 import { deleteExpenseSplit,getAvailableExpensesAction, linkExpenseToEvent, splitExpense, unlinkExpenseFromEvent } from '@/features/events/actions';
 
 interface Props {
@@ -70,7 +70,7 @@ export function EventExpenses({ event }: Props) {
                 toast({ title: 'Succès', description: 'Dépense liée', variant: 'default' });
                 setLinkOpen(false);
                 setSelectedExpenseId('');
-            } catch (error) {
+            } catch {
                 toast({ title: 'Erreur', description: 'Impossible de lier la dépense', variant: 'destructive' });
             }
         });
@@ -100,7 +100,7 @@ export function EventExpenses({ event }: Props) {
                     return;
                  }
                  toast({ title: 'Succès', description: 'Dépense déliée', variant: 'default' });
-             } catch (error) {
+             } catch {
                  toast({ title: 'Erreur', description: 'Impossible de délier', variant: 'destructive' });
              }
          });

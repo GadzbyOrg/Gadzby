@@ -52,6 +52,7 @@ export function UserSearch({
         let active = true;
 
         if (query.length < 1) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- la recherche vidée annule aussi la requête en attente
             setResults([]);
             setIsLoading(false);
             setIsOpen(false);

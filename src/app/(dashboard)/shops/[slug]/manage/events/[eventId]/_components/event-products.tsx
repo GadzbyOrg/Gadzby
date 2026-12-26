@@ -52,7 +52,7 @@ export function EventProducts({ event }: Props) {
             toast({ title: 'Succès', description: `${selectedProducts.length} produits liés`, variant: 'default' });
             setLinkOpen(false);
             setSelectedProducts([]);
-        } catch (error) {
+        } catch {
             toast({ title: 'Erreur', description: 'Impossible de lier les produits', variant: 'destructive' });
         } finally {
             setLoading(false);
@@ -80,12 +80,12 @@ export function EventProducts({ event }: Props) {
                 return;
             }
             toast({ title: 'Succès', description: 'Produit délié', variant: 'default' });
-        } catch (error) {
+        } catch {
             toast({ title: 'Erreur', description: 'Impossible de délier', variant: 'destructive' });
         }
     };
 
-    const startEditingPrice = (productId: string, currentEventPrice: number | null | undefined, basePrice: number) => {
+    const startEditingPrice = (productId: string, currentEventPrice: number | null | undefined) => {
         setEditingPriceId(productId);
         // If there's an event price, show it. Otherwise show empty so they can type one.
         setEditPriceValue(currentEventPrice != null ? (currentEventPrice / 100).toFixed(2) : '');
@@ -116,7 +116,7 @@ export function EventProducts({ event }: Props) {
             toast({ title: 'Succès', description: 'Prix mis à jour', variant: 'default' });
             setEditingPriceId(null);
             setEditPriceValue('');
-        } catch (error) {
+        } catch {
             toast({ title: 'Erreur', description: 'Valeur invalide', variant: 'destructive' });
         }
     };
@@ -189,7 +189,7 @@ export function EventProducts({ event }: Props) {
                                                     <span>{basePriceDisplay}</span>
                                                 )}
                                                 <button
-                                                    onClick={() => startEditingPrice(p.id, p.eventPrice, p.price)}
+                                                    onClick={() => startEditingPrice(p.id, p.eventPrice)}
                                                     className="text-fg-subtle hover:text-fg p-1 rounded hover:bg-elevated transition-colors opacity-50 group-hover:opacity-100"
                                                     title="Modifier le prix de l'événement"
                                                 >

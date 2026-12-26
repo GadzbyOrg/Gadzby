@@ -5,8 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import * as XLSX from "xlsx";
 
-import { exportShopTransactionsAction } from "@/features/shops/actions";
 import { ErrorDialog } from "@/components/ui/dialog";
+import { exportShopTransactionsAction } from "@/features/shops/actions";
 
 export function ShopExportButton({ slug }: { slug: string }) {
 	const searchParams = useSearchParams();

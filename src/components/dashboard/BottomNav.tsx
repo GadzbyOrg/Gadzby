@@ -13,7 +13,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Drawer } from "vaul";
 
 import { cn } from "@/lib/utils";
@@ -298,37 +298,35 @@ function FullBottomNav({ userRole, permissions, shops }: BottomNavProps) {
 
 	// Sync state avec URL
 	const [prevPath, setPrevPath] = useState(pathname);
-	useEffect(() => {
-		if (pathname !== prevPath) {
-			setPrevPath(pathname);
-			setIsMenuOpen(false); // fermer le menu à chaque navigation
+	if (pathname !== prevPath) {
+		setPrevPath(pathname);
+		setIsMenuOpen(false); // fermer le menu à chaque navigation
 
-			const group = availableGroups.find((g) =>
-				g.links.some((l) => {
-					if ("type" in l && l.type === "dropdown") {
-						return l.items.some((sub) => pathname.startsWith(sub.url));
-					}
-					if ("url" in l) {
-						if (l.url === "/") return pathname === "/";
-						return pathname.startsWith(l.url);
-					}
-					return false;
-				}),
-			);
-			if (group) setActiveMain(group.main);
+		const group = availableGroups.find((g) =>
+			g.links.some((l) => {
+				if ("type" in l && l.type === "dropdown") {
+					return l.items.some((sub) => pathname.startsWith(sub.url));
+				}
+				if ("url" in l) {
+					if (l.url === "/") return pathname === "/";
+					return pathname.startsWith(l.url);
+				}
+				return false;
+			}),
+		);
+		if (group) setActiveMain(group.main);
 
-			// Auto-open dropdowns if active
-			availableGroups.forEach((g) => {
-				g.links.forEach((l) => {
-					if (l.type === "dropdown") {
-						if (l.items.some((sub) => pathname.startsWith(sub.url))) {
-							setOpenDropdowns((prev) => ({ ...prev, [l.label]: true }));
-						}
+		// Auto-open dropdowns if active
+		availableGroups.forEach((g) => {
+			g.links.forEach((l) => {
+				if (l.type === "dropdown") {
+					if (l.items.some((sub) => pathname.startsWith(sub.url))) {
+						setOpenDropdowns((prev) => ({ ...prev, [l.label]: true }));
 					}
-				});
+				}
 			});
-		}
-	}, [pathname, availableGroups, prevPath]);
+		});
+	}
 
 	const activeGroup =
 		availableGroups.find((g) => g.main === activeMain) || availableGroups[0];

@@ -71,7 +71,7 @@ export const toggleShopStatusAction = authenticatedAction(
 
 export const deleteShopAction = authenticatedAction(
     deleteShopSchema,
-    async ({ shopId }, { session }) => {
+    async ({ shopId }) => {
         try {
             await ShopService.delete(shopId);
             revalidatePath("/admin/shops");

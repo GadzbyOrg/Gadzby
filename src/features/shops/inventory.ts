@@ -177,7 +177,7 @@ export async function updateAuditItem(
     const session = await verifySession();
     if (!session) return { error: "Non autorisé" };
 
-    const shop = await getShopOrThrow(shopSlug, session.userId, session.permissions, SHOP_PERM.MANAGE_INVENTORY);
+    await getShopOrThrow(shopSlug, session.userId, session.permissions, SHOP_PERM.MANAGE_INVENTORY);
 
 	try {
         

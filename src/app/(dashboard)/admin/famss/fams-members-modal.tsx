@@ -51,7 +51,7 @@ export function FamsMembersModal({ fams, onClose }: FamsMembersModalProps) {
 
 	// Fetch members on mount
 	useEffect(() => {
-
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- chargement initial, setState après await
 		loadMembers();
 	}, [loadMembers]);
 
