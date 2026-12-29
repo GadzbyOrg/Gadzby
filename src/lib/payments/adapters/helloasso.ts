@@ -71,7 +71,7 @@ export class HelloAssoAdapter implements PaymentProvider {
 		amountCents: number,
 		description: string,
 		internalTransactionId: string,
-		_providerOptions?: Record<string, string> // eslint-disable-line @typescript-eslint/no-unused-vars
+		_providerOptions?: Record<string, string>
 	): Promise<PaymentResult> {
 		try {
 			const token = await this.getAccessToken();
@@ -144,7 +144,6 @@ export class HelloAssoAdapter implements PaymentProvider {
 	async verifyWebhook(request: Request): Promise<WebhookResult> {
 		try {
 			const body = await request.json();
-			const url = new URL(request.url);
 			const internalId = body.metadata.internalTransactionId;
 
 			console.log("[HelloAsso] Received webhook for order:", internalId);
@@ -155,10 +154,9 @@ export class HelloAssoAdapter implements PaymentProvider {
 				return { isValid: false };
 			}
 
-			const originIp = process.env.NODE_ENV === "production" ? "51.138.206.200" : "4.233.135.234"
-
 			// TODO: Implement proper verification to prevent spoofing
 			// Skip IP check for now
+			// const originIp = process.env.NODE_ENV === "production" ? "51.138.206.200" : "4.233.135.234";
 			// if (request.headers.get("x-forwarded-for") !== originIp) {
 			// 	console.log("[HelloAsso] Invalid IP");
 			// 	return { isValid: false };
@@ -188,8 +186,7 @@ export class HelloAssoAdapter implements PaymentProvider {
 			}
 
 			return { isValid: false };
-		} catch (e) {
-			//console.error("[HelloAsso] Webhook verification failed", e);
+		} catch {
 			return { isValid: false };
 		}
 	}

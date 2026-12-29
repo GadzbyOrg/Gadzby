@@ -15,11 +15,15 @@ import { verifySession } from "@/lib/session";
 import { UserService } from "@/services/user-service";
 
 import {
+	isReadyRow,
+	type ParsedImportRow,
+	parseUserImport,
+} from "./import-parser";
+import {
 	adminDeleteUserSchema,
 	adminUpdateUserSchema,
 	changeSelfPasswordSchema,
 	createUserSchema,
-	importUserRowSchema,
 	importUsersBatchSchema,
 	renamePromssSchema,
 	toggleUserStatusSchema,
@@ -230,60 +234,50 @@ export const createUserAction = authenticatedAction(
 );
 
 
-export const importUsersBatchAction = authenticatedAction(
+/** Analyse le fichier sans rien enregistrer. */
+export const previewUsersImportAction = authenticatedAction(
 	importUsersBatchSchema,
-	async (data) => {
-		const { rows: rawRows } = data;
+	async ({ rows }) => {
+		const parsed = parseUserImport(rows);
+		if ("error" in parsed) return { error: parsed.error };
 
-		// server-side mapping to match what ExcelImportModal used to do
-		const mappedRows = rawRows.map((row: Record<string, any>) => {
-			const s = (v: any) => (typeof v === "string" ? v.trim() : v);
-			return {
-				nom: s(row["Nom"] || row["nom"]),
-				prenom: s(row["Prenom"] || row["Prénom"] || row["prenom"]),
-				email: s(row["Email"] || row["email"]),
-				phone: s(row["Phone"] || row["phone"] || row["téléphone"]),
-				bucque: s(row["Bucque"] || row["bucque"] || ""),
-				promss: String(s(row["Promss"] || row["promss"] || "")),
-				nums: String(s(row["Nums"] || row["nums"] || "")),
-				tabagnss: s(row["Tabagn'ss"] || row["Tabagnss"] || row["tabagnss"] || "Chalon'ss"),
-				username: s(row["Username"] || row["username"] || ""),
-				balance: row["Balance"] || row["balance"] || 0,
-			};
+		const conflicts = await UserService.findImportConflicts(
+			parsed.rows.filter(isReadyRow),
+		);
+		const previewRows = parsed.rows.map((row): ParsedImportRow => {
+			const reasons = conflicts.get(row.line);
+			return reasons ? { ...row, data: null, errors: reasons } : row;
 		});
 
-		// Validate mapped rows against the strict schema
-		const parseResult = z.array(importUserRowSchema).safeParse(mappedRows);
+		return { success: "Fichier analysé", data: { rows: previewRows } };
+	},
+	{
+		name: "previewUsersImportAction",
+		permissions: ["ADMIN_ACCESS", "MANAGE_USERS"],
+		// Rien n'est modifié : inutile de copier noms et emails dans les logs.
+		logPayload: ({ rows }) => ({ rowCount: rows.length }),
+	},
+);
 
-		if (!parseResult.success) {
-			const errorMsg = parseResult.error.issues.map((e: z.ZodIssue) => `${e.path.join(".")}: ${e.message}`).join(", ");
-			return { error: `Erreur de validation: ${errorMsg}` };
-		}
+export const importUsersBatchAction = authenticatedAction(
+	importUsersBatchSchema,
+	async ({ rows }) => {
+		// Les données viennent du navigateur : on refait toute l'analyse.
+		const parsed = parseUserImport(rows);
+		if ("error" in parsed) return { error: parsed.error };
 
-		const rows = parseResult.data;
+		const { importedCount, errors } = await UserService.importBatch(
+			parsed.rows.filter(isReadyRow),
+		);
+		const rejected = parsed.rows
+			.filter((row) => !isReadyRow(row))
+			.map((row) => `Ligne ${row.line} : ${row.errors.join(", ")}`);
 
-		try {
-			const result = await UserService.importBatch(rows);
-			const { successCount, skippedCount, failCount, skipped, errors } = result;
-
-			revalidatePath("/admin/users");
-
-			let summary = `Import terminé: ${successCount} importés`;
-			if (skippedCount > 0) summary += `, ${skippedCount} ignorés (déjà existants)`;
-			if (failCount > 0) summary += `, ${failCount} erreurs`;
-
-			return {
-				success: summary,
-				importedCount: successCount,
-				skippedCount,
-				failCount,
-				skipped,
-				errors: failCount > 0 ? errors : undefined
-			};
-		} catch (error) {
-			console.error("Failed to import users batch:", error);
-			return { error: "Erreur lors de l'import du lot" };
-		}
+		revalidatePath("/admin/users");
+		return {
+			success: `${importedCount} utilisateur(s) importé(s)`,
+			data: { importedCount, errors: [...rejected, ...errors] },
+		};
 	},
 	{ name: "importUsersBatchAction", permissions: ["ADMIN_ACCESS", "MANAGE_USERS"] }
 );

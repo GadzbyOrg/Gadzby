@@ -7,6 +7,8 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 
+import { formatDate } from "@/lib/dates";
+
 interface Event {
 	id: string;
 	name: string;
@@ -114,12 +116,8 @@ function EventCard({ event }: { event: Event }) {
 			<div className="flex justify-between items-center mt-auto pt-2 border-t border-border">
 				<div className="text-xs text-fg-subtle">
 					{event.endDate
-						? `Du ${new Date(
-							event.startDate
-						).toLocaleDateString()} au ${new Date(
-							event.endDate
-						).toLocaleDateString()}`
-						: `${new Date(event.startDate).toLocaleDateString()}`}
+						? `Du ${formatDate(event.startDate)} au ${formatDate(event.endDate)}`
+						: formatDate(event.startDate)}
 				</div>
 			</div>
 		</div>

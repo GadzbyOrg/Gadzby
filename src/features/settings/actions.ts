@@ -110,7 +110,6 @@ export const testEmailConfigAction = authenticatedAction(
         }
 
         // Prepare config object excluding testEmail
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { testEmail: _, ...configData } = data;
 
         try {
@@ -405,7 +404,8 @@ export const updateCampusNameAction = authenticatedAction(
                     }
                 });
 
-            revalidatePath("/admin/settings");
+            // Le nom figure dans le titre de toutes les pages
+            revalidatePath("/", "layout");
             return { success: "Nom du campus sauvegardé avec succès" };
         } catch (error) {
             console.error("Failed to update campus name:", error);

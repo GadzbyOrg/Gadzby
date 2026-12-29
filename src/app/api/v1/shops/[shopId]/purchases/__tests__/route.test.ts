@@ -109,7 +109,8 @@ describe("POST /api/v1/shops/[shopId]/purchases", () => {
 			validPayload.items,
 			"PERSONAL",
 			undefined,
-			"[API - Point of Sale App] Achat" 
+			"[API - Point of Sale App] Achat",
+			{ acceptDeposit: false }
 		);
 	});
 

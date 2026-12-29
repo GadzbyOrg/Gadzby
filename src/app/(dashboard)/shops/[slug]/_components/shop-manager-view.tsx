@@ -2,11 +2,8 @@
 
 import { IconShoppingCart } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { UserSearch } from "@/components/user-search";
-import { UserAvatar } from "@/components/user-avatar";
-import { searchUsersWithBalanceAction } from "@/features/users/actions";
 import {
 	Dialog,
 	DialogContent,
@@ -14,7 +11,11 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
+import { UserAvatar } from "@/components/user-avatar";
+import { UserSearch } from "@/components/user-search";
 import { getUserFamss, processSale } from "@/features/shops/actions";
+import { getCartTotals } from "@/features/shops/cart";
+import { searchUsersWithBalanceAction } from "@/features/users/actions";
 
 import { CartSummary } from "./cart-summary";
 import { ProductGrid } from "./product-grid";
@@ -37,6 +38,7 @@ interface ProductData {
 	price: number;
 	categoryId: string;
 	stock: number;
+	depositAmount?: number | null;
 	variants?: ProductVariant[];
 }
 
@@ -87,23 +89,22 @@ export function ShopManagerView({
 	const [selectedFamsId, setSelectedFamsId] = useState<string>("");
 
 	// Reset payment source when client changes
-	useEffect(() => {
-		if (selectedClient) {
-			setPaymentSource("PERSONAL");
-			setClientFamss([]);
-			setSelectedFamsId("");
+	const handleSelectClient = (client: ClientData) => {
+		setSelectedClient(client);
+		setPaymentSource("PERSONAL");
+		setClientFamss([]);
+		setSelectedFamsId("");
 
-			if (famssEnabled) {
-				getUserFamss({ userId: selectedClient.id }).then((res) => {
-					if (res.famss) {
-						setClientFamss(res.famss);
-					}
-				}).catch((err) => {
-					console.error("Failed to fetch famss:", err);
-				});
-			}
+		if (famssEnabled) {
+			getUserFamss({ userId: client.id }).then((res) => {
+				if (res.famss) {
+					setClientFamss(res.famss);
+				}
+			}).catch((err) => {
+				console.error("Failed to fetch famss:", err);
+			});
 		}
-	}, [selectedClient, famssEnabled]);
+	};
 
 	const handleAddToCart = (product: ProductData, delta: number, variantId?: string) => {
 		const key = variantId ? `${product.id}:${variantId}` : product.id;
@@ -111,7 +112,6 @@ export function ShopManagerView({
 			const current = prev[key] || 0;
 			const next = Math.max(0, current + delta);
 			if (next === 0) {
-				// eslint-disable-next-line @typescript-eslint/no-unused-vars
 				const { [key]: _dismiss, ...rest } = prev;
 				return rest;
 			}
@@ -125,17 +125,7 @@ export function ShopManagerView({
 		}
 	};
 
-	const cartTotal = Object.entries(cart).reduce((total, [key, qty]) => {
-		if (key.includes(':')) {
-			const [productId, variantId] = key.split(':');
-			const product = products.find(p => p.id === productId);
-			const variant = product?.variants?.find((v: ProductVariant) => v.id === variantId);
-			const price = variant?.price ?? (product ? Math.round(product.price * (variant?.quantity || 0)) : 0);
-			return total + (price * qty);
-		}
-		const product = products.find((p) => p.id === key);
-		return total + (product ? product.price * qty : 0);
-	}, 0);
+	const cartTotal = getCartTotals(cart, products).total;
 
 	const cartItemsCount = Object.values(cart).reduce((a, b) => a + b, 0);
 
@@ -267,7 +257,7 @@ export function ShopManagerView({
 				) : (
 					<UserSearch
 						searchAction={searchUsersWithBalanceAction}
-						onSelect={setSelectedClient}
+						onSelect={handleSelectClient}
 						placeholder="Rechercher un client (nom, bucque, num'ss)..."
 						className="max-w-none"
 						defaultQuery={searchQuery}

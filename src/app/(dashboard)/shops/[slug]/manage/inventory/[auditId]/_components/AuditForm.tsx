@@ -329,7 +329,7 @@ export default function AuditForm({ audit, shopSlug }: { audit: Audit; shopSlug:
                         ) : (
                             <>
                                 <IconCheck size={20} />
-                                Valider l'inventaire
+                                Valider l&apos;inventaire
                             </>
                         )}
                     </button>

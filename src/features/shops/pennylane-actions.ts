@@ -13,15 +13,6 @@ import { getPennylaneConfig } from "./pennylane-config";
 
 const PENNYLANE_API_URL = "https://app.pennylane.com/api/external/v2";
 
-interface PennyLaneError {
-	error: string;
-	message: string;
-	details?: {
-		field: string;
-		issue: string;
-	};
-}
-
 export const getPennyLaneCategories = authenticatedActionNoInput(async () => {
 	const config = await getPennylaneConfig();
 	if (!config) {
@@ -90,10 +81,7 @@ export const getPennylaneImportCandidates = authenticatedAction(
 			return { candidates: [] }; // No categories configured for this shop
 		}
 
-		// 2. Fetch Invoices from Pennylane (last 6 months for safety)
-		const dateLimit = new Date();
-		dateLimit.setMonth(dateLimit.getMonth() - 6);
-		const dateStr = dateLimit.toISOString().split('T')[0];
+		// 2. Fetch Invoices from Pennylane (first page only, no date filter)
 
 		try {
 			// Need to handle pagination if many invoices, but starting simple

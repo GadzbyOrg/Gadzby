@@ -19,6 +19,8 @@ type SelfServicePurchase = {
 	paymentSource: "PERSONAL" | "FAMILY";
 	famsId?: string;
 	descriptionPrefix: string;
+	/** L'acheteur a vu et accepté les cautions du panier. */
+	acceptDeposit?: boolean;
 };
 
 /**
@@ -32,6 +34,7 @@ export async function purchaseSelfService({
 	paymentSource,
 	famsId,
 	descriptionPrefix,
+	acceptDeposit = false,
 }: SelfServicePurchase) {
 	const shop = await db.query.shops.findFirst({
 		where:
@@ -70,6 +73,7 @@ export async function purchaseSelfService({
 		paymentSource,
 		famsId,
 		descriptionPrefix,
+		{ acceptDeposit },
 	);
 
 	return shop;

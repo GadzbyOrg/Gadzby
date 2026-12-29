@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { famsMembers, famss, transactions, users } from "@/db/schema";
+import { famsMembers, famss, productLoans, transactions, users } from "@/db/schema";
 import { PUBLIC_USER_COLUMNS } from "@/db/user-columns";
 import { authenticatedAction } from "@/lib/actions"; // Assuming this is where it is
 import { getPostgresErrorCode } from "@/lib/db-errors";
@@ -129,6 +129,19 @@ export const deleteFamsAction = authenticatedAction(
 	famsIdSchema,
 	async ({ famsId }) => {
 		try {
+			const activeLoan = await db.query.productLoans.findFirst({
+				where: and(
+					eq(productLoans.famsId, famsId),
+					eq(productLoans.status, "ACTIVE"),
+				),
+				columns: { id: true },
+			});
+			if (activeLoan) {
+				throw new AppError(
+					"Impossible de supprimer une Fam'ss avec un emprunt sous caution en cours",
+				);
+			}
+
 			await db.delete(famsMembers).where(eq(famsMembers.famsId, famsId));
 			await db.delete(famss).where(eq(famss.id, famsId));
 

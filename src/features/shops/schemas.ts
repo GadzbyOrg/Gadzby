@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const MAX_LOAN_DAYS = 3650;
+
 export const getShopBySlugSchema = z.object({
 	slug: z.string(),
 });
@@ -96,11 +98,13 @@ export const createProductSchema = z.object({
 	name: z.string().min(1),
 	description: z.string().optional(),
 	price: z.number().int(), // in cents
-	stock: z.number().int(),
+	stock: z.number(), // Décimal pour les litres et kilos
 	categoryId: z.string(),
 	unit: z.enum(["unit", "liter", "kg"]).optional(),
 	allowSelfService: z.boolean().optional(),
 	fcv: z.number().optional(),
+	depositAmount: z.number().int().positive().nullable().optional(), // Caution, en centimes
+	loanDurationDays: z.number().int().positive().max(MAX_LOAN_DAYS).nullable().optional(),
 	variants: z.array(z.object({
 		name: z.string().min(1),
 		quantity: z.number(),

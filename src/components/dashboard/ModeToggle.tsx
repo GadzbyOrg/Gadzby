@@ -15,6 +15,7 @@ export function ModeToggle() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- le mode n'est connu que dans le DOM, après hydratation
     setIsDark(document.documentElement.getAttribute("data-mode") === "dark");
   }, []);
 

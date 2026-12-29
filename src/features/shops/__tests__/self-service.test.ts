@@ -85,6 +85,7 @@ describe("purchaseSelfService", () => {
 			"PERSONAL",
 			undefined,
 			"Achat",
+			{ acceptDeposit: false },
 		);
 	});
 });

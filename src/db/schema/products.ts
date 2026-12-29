@@ -41,6 +41,10 @@ export const products = pgTable('products', {
   eventId: uuid('event_id').references(() => events.id),
   eventPrice: integer('event_price'), // Prix spécifique pour une manip, override le prix normal
   
+  // CAUTION : remboursée au retour de l'objet, en plus du prix. Null = produit vendu normalement
+  depositAmount: integer('deposit_amount'), // En centimes
+  loanDurationDays: integer('loan_duration_days'), // Null = pas d'échéance
+
   isArchived: boolean('is_archived').default(false),
 });
 

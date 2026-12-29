@@ -27,7 +27,6 @@ const text = Roboto({
 });
 
 export const metadata: Metadata = {
-	title: "Récap | Gadzby",
 	description: "Ton année à la boquette.",
 };
 

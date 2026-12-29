@@ -48,13 +48,9 @@ export function CampusSettings() {
 			const hideFormData = new FormData();
 			hideFormData.set("enabled", hideUserDetails ? "true" : "false");
 
-			// @ts-ignore
 			const [nameRes, motdRes, hideRes] = await Promise.all([
-				// @ts-ignore
 				updateCampusNameAction(null, nameFormData),
-				// @ts-ignore
 				updateLoginMotdAction(null, motdFormData),
-				// @ts-ignore
 				updateLoginHideUserDetailsAction(null, hideFormData),
 			]);
 

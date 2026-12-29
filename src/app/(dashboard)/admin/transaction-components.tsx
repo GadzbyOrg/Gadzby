@@ -142,7 +142,7 @@ export function TransactionToolbar() {
 								<SelectItem value="TOPUP">Rechargements</SelectItem>
 								<SelectItem value="TRANSFER">Virements</SelectItem>
 								<SelectItem value="REFUND">Remboursements</SelectItem>
-								<SelectItem value="DEPOSIT">Pénalités</SelectItem>
+								<SelectItem value="DEPOSIT">Cautions / Pénalités</SelectItem>
 								<SelectItem value="ADJUSTMENT">Ajustements</SelectItem>
 							</SelectContent>
 						</Select>

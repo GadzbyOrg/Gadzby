@@ -1,16 +1,20 @@
 "use server";
 
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
 import { eventParticipants } from "@/db/schema/event-participants";
 import { events } from "@/db/schema/events";
-import { transactions } from "@/db/schema/transactions";
 import { users } from "@/db/schema/users";
 import { checkShopPermission } from "@/features/shops/utils";
 import { authenticatedAction } from "@/lib/actions";
 
+import {
+	importRegistrations,
+	registerParticipant,
+	unregisterParticipant,
+} from "../registration";
 import {
 	importParticipantsListSchema,
 	importParticipantsSchema,
@@ -37,14 +41,21 @@ export const joinEvent = authenticatedAction(
 		}
 
 		if (targetUserId === session.userId) {
-			if (!event.allowSelfRegistration) {
+			const isOpen = event.status === "OPEN";
+			if (!event.allowSelfRegistration || !isOpen) {
 				const authorized = await checkShopPermission(
 					session.userId,
 					session.permissions,
 					event.shopId,
 					"MANAGE_EVENTS"
 				);
-				if (!authorized) return { error: "Self-registration not allowed" };
+				if (!authorized) {
+					return {
+						error: isOpen
+							? "Self-registration not allowed"
+							: "Les inscriptions ne sont pas ouvertes.",
+					};
+				}
 			}
 		} else {
 			const authorized = await checkShopPermission(
@@ -56,75 +67,11 @@ export const joinEvent = authenticatedAction(
 			if (!authorized) return { error: "Unauthorized to add other users" };
 		}
 
-		const existing = await db.query.eventParticipants.findFirst({
-			where: and(
-				eq(eventParticipants.eventId, data.eventId),
-				eq(eventParticipants.userId, targetUserId)
-			),
-		});
-
-		if (existing) return { success: "Already joined" };
-
-		if (event.maxParticipants) {
-			const [result] = await db
-				.select({ count: count() })
-				.from(eventParticipants)
-				.where(eq(eventParticipants.eventId, data.eventId));
-
-			if (result.count >= event.maxParticipants) {
-				return { error: "L'événement est complet" };
-			}
-		}
-
-		const acompte = event.acompte || 0;
-		// Only charge if event is OPEN
-		if (acompte > 0 && event.status === "OPEN") {
-			const user = await db.query.users.findFirst({
-				where: eq(users.id, targetUserId),
-				columns: { balance: true, isAsleep: true },
-			});
-
-			if (!user) return { error: "User not found" };
-			if (user.balance < acompte)
-				return { error: "Solde insuffisant pour l'acompte" };
-			if (user.isAsleep) return { error: "Compte désactivé" };
-
-			await db.transaction(async (tx) => {
-				await tx
-					.update(users)
-					.set({ balance: sql`${users.balance} - ${acompte}` })
-					.where(eq(users.id, targetUserId));
-
-				await tx.insert(transactions).values({
-					amount: -acompte,
-					type: "PURCHASE",
-					walletSource: "PERSONAL",
-					issuerId: session.userId,
-					targetUserId: targetUserId,
-					shopId: event.shopId,
-					eventId: event.id,
-					description: `Acompte événement: ${event.name}`,
-					status: "COMPLETED",
-				});
-
-				await tx.insert(eventParticipants).values({
-					eventId: data.eventId,
-					userId: targetUserId,
-					status: "APPROVED",
-					weight: 1,
-				});
-			});
-		} else {
-			await db
-				.insert(eventParticipants)
-				.values({
-					eventId: data.eventId,
-					userId: targetUserId,
-					status: "APPROVED",
-					weight: 1,
-				})
-				.onConflictDoNothing();
-		}
+		const isNew = await registerParticipant(
+			{ eventId: event.id, userId: targetUserId, issuerId: session.userId },
+			event.status
+		);
+		if (!isNew) return { success: "Already joined" };
 
 		revalidatePath(`/admin/shops/${event.shopId}/events/${data.eventId}`);
 		return { success: "Joined successfully" };
@@ -160,60 +107,12 @@ export const leaveEvent = authenticatedAction(
 			if (!authorized) return { error: "Unauthorized" };
 		}
 
-		// Check if user paid (find purchase transaction for this event)
-		const purchaseTransaction = await db.query.transactions.findFirst({
-			where: and(
-				eq(transactions.eventId, data.eventId),
-				eq(transactions.targetUserId, targetUserId),
-				eq(transactions.type, "PURCHASE")
-			),
+		const wasRegistered = await unregisterParticipant({
+			eventId: event.id,
+			userId: targetUserId,
+			issuerId: session.userId,
 		});
-
-		if (purchaseTransaction) {
-			const refundAmount = Math.abs(purchaseTransaction.amount); // Amount is negative in DB
-
-			await db.transaction(async (tx) => {
-				// Refund balance
-				await tx
-					.update(users)
-					.set({ balance: sql`${users.balance} + ${refundAmount}` })
-					.where(eq(users.id, targetUserId));
-
-				// Create refund transaction
-				await tx.insert(transactions).values({
-					amount: refundAmount,
-					type: "REFUND",
-					walletSource: "PERSONAL",
-					// Issuer is the one performing the action (admin or user themselves)
-					issuerId: session.userId,
-					targetUserId: targetUserId,
-					shopId: event.shopId,
-					eventId: event.id,
-					description: `Remboursement acompte: ${event.name}`,
-					status: "COMPLETED",
-				});
-
-				// Delete participant
-				await tx
-					.delete(eventParticipants)
-					.where(
-						and(
-							eq(eventParticipants.eventId, data.eventId),
-							eq(eventParticipants.userId, targetUserId)
-						)
-					);
-			});
-		} else {
-			// No payment found, just delete
-			await db
-				.delete(eventParticipants)
-				.where(
-					and(
-						eq(eventParticipants.eventId, data.eventId),
-						eq(eventParticipants.userId, targetUserId)
-					)
-				);
-		}
+		if (!wasRegistered) return { error: "Cet utilisateur n'est pas inscrit." };
 
 		revalidatePath(`/admin/shops/${event.shopId}/events/${data.eventId}`);
 		return { success: "Left event" };
@@ -286,44 +185,24 @@ export const importParticipants = authenticatedAction(
 			};
 		}
 
-		let usersToImport: (typeof users.$inferSelect)[] = [];
+		let usersToImport: { id: string }[] = [];
 
 		if (data.promss) {
 			usersToImport = await db.query.users.findMany({
 				where: eq(users.promss, data.promss),
+				columns: { id: true },
 			});
 		} else if (data.bucque) {
 			usersToImport = await db.query.users.findMany({
 				where: eq(users.bucque, data.bucque),
+				columns: { id: true },
 			});
 		}
 
-		if (usersToImport.length > 0) {
-			if (event.maxParticipants) {
-				const [result] = await db
-					.select({ count: count() })
-					.from(eventParticipants)
-					.where(eq(eventParticipants.eventId, data.eventId));
-
-				if (result.count + usersToImport.length > event.maxParticipants) {
-					return {
-						error: `Impossible d'importer : cela dépasserait la limite de ${event.maxParticipants} participants (Actuel: ${result.count}, Import: ${usersToImport.length})`,
-					};
-				}
-			}
-
-			await db
-				.insert(eventParticipants)
-				.values(
-					usersToImport.map((u) => ({
-						eventId: data.eventId,
-						userId: u.id,
-						status: "APPROVED" as const,
-						weight: 1,
-					}))
-				)
-				.onConflictDoNothing();
-		}
+		await importRegistrations(
+			event.id,
+			usersToImport.map((u) => ({ userId: u.id, weight: 1 }))
+		);
 
 		revalidatePath(`/admin/shops/${event.shopId}/events/${data.eventId}`);
 		return { success: `Imported ${usersToImport.length} users` };
@@ -371,39 +250,14 @@ export const importParticipantsFromList = authenticatedAction(
 		// Find users by username (num'ss + prom'ss)
 		const usersFound = await db.query.users.findMany({
 			where: inArray(users.username, uniqueIdentifiers),
+			columns: { id: true, username: true },
 		});
 
-		if (usersFound.length > 0) {
-			if (event.maxParticipants) {
-				const [result] = await db
-					.select({ count: count() })
-					.from(eventParticipants)
-					.where(eq(eventParticipants.eventId, data.eventId));
-
-				if (result.count + usersFound.length > event.maxParticipants) {
-					return {
-						error: `Impossible d'importer : cela dépasserait la limite de ${event.maxParticipants} participants (Actuel: ${result.count}, Import: ${usersFound.length})`,
-					};
-				}
-			}
-
-			// Create map for weights
-			const weightMap = new Map(
-				data.data.map((d) => [d.identifier, d.weight || 1])
-			);
-
-			await db
-				.insert(eventParticipants)
-				.values(
-					usersFound.map((u) => ({
-						eventId: data.eventId,
-						userId: u.id,
-						status: "APPROVED" as const,
-						weight: weightMap.get(u.username) || 1,
-					}))
-				)
-				.onConflictDoNothing();
-		}
+		const weightMap = new Map(data.data.map((d) => [d.identifier, d.weight || 1]));
+		await importRegistrations(
+			event.id,
+			usersFound.map((u) => ({ userId: u.id, weight: weightMap.get(u.username) || 1 }))
+		);
 
 		revalidatePath(`/admin/shops/${event.shopId}/events/${data.eventId}`);
 		return { count: usersFound.length };

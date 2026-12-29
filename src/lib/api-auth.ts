@@ -130,7 +130,7 @@ export async function withIdempotency(
 		let resBody = null;
 		try {
 			resBody = await resClone.json();
-		} catch (e) {
+		} catch {
 			// Ignore if not JSON
             resBody = { message: "Non-JSON standard response returned" };
 		}

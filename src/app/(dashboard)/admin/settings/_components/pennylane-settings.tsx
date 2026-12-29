@@ -81,7 +81,7 @@ export function PennylaneSettings() {
     const [mapping, setMapping] = useState<Record<string, string>>({});
     const [shopConfigLoading, setShopConfigLoading] = useState(true);
 
-    const [state, formAction, isPending] = useActionState(async (prevState: any, formData: FormData) => {
+    const [, formAction, isPending] = useActionState(async (prevState: any, formData: FormData) => {
         const result = await updatePennylaneConfigAction(prevState, formData);
 
         if (result.error) {
@@ -106,7 +106,7 @@ export function PennylaneSettings() {
         return result;
     }, null);
 
-    const [shopState, shopFormAction, isShopPending] = useActionState(async (prevState: any, formData: FormData) => {
+    const [, shopFormAction, isShopPending] = useActionState(async (prevState: any, formData: FormData) => {
         const result = await updateShopPennylaneCategoriesAction(prevState, formData);
 
         if (result.error) {

@@ -4,6 +4,7 @@ import { IconKey, IconLoader2, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState, useTransition } from "react";
 
 import { createApiKeyAction, revokeApiKeyAction } from "@/features/api-keys/actions";
+import { formatDate } from "@/lib/dates";
 
 type ApiKeyListProps = {
 	apiKeys: {
@@ -57,7 +58,7 @@ export function ApiKeysSettings({ apiKeys }: ApiKeyListProps) {
 				<div>
 					<h3 className="text-lg font-medium text-fg">Clés API</h3>
 					<p className="text-sm text-fg-muted">
-						Gérez les clés d'accès pour les applications tierces.
+						Gérez les clés d&apos;accès pour les applications tierces.
 					</p>
 				</div>
 			</div>
@@ -105,7 +106,7 @@ export function ApiKeysSettings({ apiKeys }: ApiKeyListProps) {
 								<div key={key.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-950 px-4 py-3">
 									<div className="min-w-0">
 										<p className="text-sm font-medium text-fg truncate">{key.name}</p>
-										<p className="text-xs text-fg-muted mt-0.5">{new Date(key.createdAt).toLocaleDateString()}</p>
+										<p className="text-xs text-fg-muted mt-0.5">{formatDate(key.createdAt)}</p>
 									</div>
 									<div className="flex items-center gap-3 shrink-0">
 										{key.revokedAt ? (
@@ -143,7 +144,7 @@ export function ApiKeysSettings({ apiKeys }: ApiKeyListProps) {
 									{apiKeys.map((key) => (
 										<tr key={key.id}>
 											<td className="px-4 py-3 text-sm text-fg font-medium">{key.name}</td>
-											<td className="px-4 py-3 text-sm text-fg-muted">{new Date(key.createdAt).toLocaleDateString()}</td>
+											<td className="px-4 py-3 text-sm text-fg-muted">{formatDate(key.createdAt)}</td>
 											<td className="px-4 py-3 text-sm">
 												{key.revokedAt ? (
 													<span className="inline-flex rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-400">Révoquée</span>

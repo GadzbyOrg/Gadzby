@@ -53,7 +53,7 @@ curl https://<votre-instance>/api/v1/shops/$SHOP_ID/products \
   -H "Authorization: Bearer $GADZBY_API_KEY"
 ```
 
-N'affichez que les produits avec `allowSelfService: true`. Les autres seront refusés à l'achat. Le prix à afficher est `price`, en centimes.
+N'affichez que les produits avec `allowSelfService: true`. Les autres seront refusés à l'achat. Le prix à afficher est `price`, en centimes. Si `depositAmount` n'est pas `null`, affichez aussi la caution et envoyez `acceptDeposit: true` à l'achat (voir [Produits sous caution](../reference/achats.md#produits-sous-caution)).
 
 ## 3. Acheter
 

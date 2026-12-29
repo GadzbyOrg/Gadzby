@@ -22,7 +22,7 @@ export default function NotFound() {
 					Oups, page introuvable !
 				</h2>
 				<p className="text-fg-muted">
-					La page que tu cherches n'existe pas ou a été déplacée.
+					La page que tu cherches n&apos;existe pas ou a été déplacée.
 				</p>
 			</div>
 
@@ -43,7 +43,7 @@ export default function NotFound() {
 				className="flex w-full sm:w-auto justify-center rounded-lg bg-accent-600 px-8 py-3 text-base font-semibold leading-6 text-fg shadow-sm transition-all hover:bg-accent-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
 			>
 				<Link href="/">
-					Retourner à l'accueil
+					Retourner à l&apos;accueil
 				</Link>
 			</Button>
 		</div>

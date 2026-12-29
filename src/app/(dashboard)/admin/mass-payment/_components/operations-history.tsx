@@ -27,6 +27,7 @@ export function OperationsHistoryView() {
     };
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement initial des données
         loadHistory();
     }, []);
 

@@ -8,6 +8,7 @@ import {
 	addMemberAction,
 	transferToFamsAction,
 } from "@/features/famss/actions";
+import { formatDate } from "@/lib/dates";
 
 export function AddMemberForm({ famsName }: { famsName: string }) {
 	const [status, setStatus] = useState<{
@@ -101,7 +102,7 @@ export function TransferForm({ famsName }: { famsName: string }) {
 
 	return (
 		<div className="bg-surface-900 border border-border p-6 rounded-xl space-y-4">
-			<h3 className="text-lg font-bold text-fg">Verser de l'argent</h3>
+			<h3 className="text-lg font-bold text-fg">Verser de l&apos;argent</h3>
 			<form onSubmit={handleSubmit} className="space-y-4">
 				<div className="space-y-2">
 					<label className="text-sm font-medium text-fg-muted">
@@ -143,6 +144,8 @@ export function TransferForm({ famsName }: { famsName: string }) {
 
 import { IconCheck, IconStar, IconTrash, IconX } from "@tabler/icons-react";
 
+import { ErrorDialog } from "@/components/ui/dialog";
+import { UserAvatar } from "@/components/user-avatar";
 import {
 	acceptRequestAction,
 	cancelRequestAction,
@@ -152,8 +155,6 @@ import {
 	removeMemberAction,
 	requestToJoinFamsAction,
 } from "@/features/famss/actions";
-import { UserAvatar } from "@/components/user-avatar";
-import { ErrorDialog } from "@/components/ui/dialog";
 
 export function RemoveMemberButton({
 	famsName,
@@ -327,7 +328,7 @@ export function MembershipRequestsList({
 			<ErrorDialog message={errorMsg} onClose={() => setErrorMsg(null)} />
 			<div className="flex justify-between items-center mb-2">
 				<h3 className="text-lg font-bold text-fg flex items-center gap-2">
-					Demandes d'adhésion
+					Demandes d&apos;adhésion
 					<span className="bg-accent-500 text-fg text-xs px-2 py-0.5 rounded-full">
 						{requests.length}
 					</span>
@@ -347,7 +348,7 @@ export function MembershipRequestsList({
 									{req.user.username}
 								</div>
 								<div className="text-xs text-fg-subtle">
-									{new Date(req.createdAt).toLocaleDateString()}
+									{formatDate(req.createdAt)}
 								</div>
 							</div>
 						</div>

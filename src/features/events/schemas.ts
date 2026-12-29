@@ -1,11 +1,29 @@
 import { z } from "zod";
 
+const timeSchema = z
+	.string()
+	.regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Heure invalide")
+	.nullable()
+	.optional();
+
+const hasStartTimeIfEndTime = (data: {
+	startTime?: string | null;
+	endTime?: string | null;
+}) => !data.endTime || Boolean(data.startTime);
+
+const END_TIME_ERROR = {
+	message: "L'heure de fin nécessite une heure de début",
+	path: ["endTime"],
+};
+
 export const createEventSchema = z.object({
 	shopId: z.string(),
 	name: z.string().min(1, "Le nom est requis"),
 	description: z.string().optional().nullable(),
 	startDate: z.date(),
 	endDate: z.date().optional().nullable(),
+	startTime: timeSchema,
+	endTime: timeSchema,
 	type: z.enum(["SHARED_COST", "COMMERCIAL"]),
 	acompte: z.coerce.number().min(0).transform(Math.round).optional(),
 	allowSelfRegistration: z.boolean(),
@@ -14,7 +32,7 @@ export const createEventSchema = z.object({
 		z.coerce.number().min(1).transform(Math.round).optional().nullable(),
 	),
 	customMargin: z.coerce.number().transform(Math.round).optional().nullable(),
-});
+}).refine(hasStartTimeIfEndTime, END_TIME_ERROR);
 
 export const updateEventSchema = z.object({
 	shopId: z.string(),
@@ -23,6 +41,8 @@ export const updateEventSchema = z.object({
 	description: z.string().optional().nullable(),
 	startDate: z.date().optional(),
 	endDate: z.date().optional().nullable(),
+	startTime: timeSchema,
+	endTime: timeSchema,
 	type: z.enum(["SHARED_COST", "COMMERCIAL"]).optional(),
 	acompte: z.coerce.number().min(0).transform(Math.round).optional(),
 	allowSelfRegistration: z.boolean().optional(),
@@ -32,7 +52,7 @@ export const updateEventSchema = z.object({
 	),
 	status: z.enum(["DRAFT", "OPEN", "STARTED", "CLOSED", "ARCHIVED"]).optional(),
 	customMargin: z.coerce.number().transform(Math.round).optional().nullable(),
-});
+}).refine(hasStartTimeIfEndTime, END_TIME_ERROR);
 
 export const joinEventSchema = z.object({
 	eventId: z.string(),
@@ -46,6 +66,19 @@ export const leaveEventSchema = z.object({
 
 export const eventIdSchema = z.object({
 	eventId: z.string(),
+});
+
+const MAX_COVER_MB = 10;
+export const MAX_COVER_BYTES = MAX_COVER_MB * 1024 * 1024;
+
+export const uploadCoverSchema = z.object({
+	eventId: z.string(),
+	file: z
+		.instanceof(File)
+		.refine(
+			(file) => file.size > 0 && file.size <= MAX_COVER_BYTES,
+			`Image vide ou trop lourde (${MAX_COVER_MB} Mo maximum).`,
+		),
 });
 
 export const eventActionSchema = z.object({

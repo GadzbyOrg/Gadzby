@@ -25,6 +25,7 @@ const purchaseSchema = z.object({
 			}),
 		)
 		.min(1),
+	acceptDeposit: z.boolean().default(false),
 });
 
 /** Achat self-service : l'utilisateur connecté se débite lui-même. */
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
 				items: parsed.data.items,
 				paymentSource: "PERSONAL",
 				descriptionPrefix: `[API - ${keyRecord.name}] Achat`,
+				acceptDeposit: parsed.data.acceptDeposit,
 			});
 
 			const user = await getApiUserProfile(userId);

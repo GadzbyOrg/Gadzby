@@ -15,6 +15,14 @@ import {
 	YAxis,
 } from "recharts";
 
+import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { getShopEvents } from "@/features/events/actions";
 import { getShopStats } from "@/features/shops/actions";
 import {
@@ -25,27 +33,19 @@ import {
 	getStockProjections,
 } from "@/features/shops/analytics-actions";
 import { formatPrice } from "@/lib/utils";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 
 import {
 	ProductPerformanceCard,
 	ProductStats,
 } from "./product-performance-card";
 import { StaffActivityCard, StaffStats } from "./staff-activity-card";
-import { StockProjection } from "./stock-projection-card";
-import { CustomerStats, TopCustomersCard } from "./top-customers-card";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
 import {
 	formatPeriodLabel,
 	getGranularity,
 	groupByPeriod,
 } from "./statistics-utils";
+import { StockProjection } from "./stock-projection-card";
+import { CustomerStats, TopCustomersCard } from "./top-customers-card";
 
 type Timeframe = "7d" | "30d" | "90d" | "all" | "custom";
 
@@ -57,7 +57,7 @@ export function StatisticsCharts({ slug }: StatisticsChartsProps) {
 	const searchParams = useSearchParams();
 	const router = useRouter();
 	const pathname = usePathname();
-	const [isPending, startTransition] = useTransition();
+	const [, startTransition] = useTransition();
 
 	const timeframe = (searchParams.get("timeframe") as Timeframe) || "30d";
 	const customStart = searchParams.get("from") || "";
@@ -83,7 +83,7 @@ export function StatisticsCharts({ slug }: StatisticsChartsProps) {
 	const [customerStats, setCustomerStats] = useState<CustomerStats[]>([]);
 	const [topProducts, setTopProducts] = useState<ProductStats[]>([]);
 	const [flopProducts, setFlopProducts] = useState<ProductStats[]>([]);
-	const [projections, setProjections] = useState<StockProjection[]>([]);
+	const [, setProjections] = useState<StockProjection[]>([]);
 	const [categoryStats, setCategoryStats] = useState<
 		{ categoryId: string; categoryName: string; totalRevenue: number }[]
 	>([]);
@@ -109,10 +109,6 @@ export function StatisticsCharts({ slug }: StatisticsChartsProps) {
 		} else {
 			updateParams({ timeframe: t, from: null, to: null });
 		}
-	};
-
-	const handleDateChange = (type: "from" | "to", value: string) => {
-		updateParams({ [type]: value });
 	};
 
 	const handleEventChange = (value: string) => {
@@ -413,7 +409,7 @@ export function StatisticsCharts({ slug }: StatisticsChartsProps) {
 								{/* Evolution financière */}
 								<div className="bg-surface-900 p-6 rounded-xl border border-border flex flex-col w-full">
 									<h3 className="text-lg font-medium text-fg mb-6">
-										Évolution du chiffre d'affaires
+										Évolution du chiffre d&apos;affaires
 									</h3>
 									<div className="flex-1 min-h-[320px] w-full overflow-x-auto custom-scrollbar">
 										<div className="min-w-[600px] h-[320px]">

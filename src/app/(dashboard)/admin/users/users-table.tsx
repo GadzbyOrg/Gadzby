@@ -13,13 +13,11 @@ import {
 	IconSortDescending,
 	IconX,
 } from "@tabler/icons-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
-import { ExcelImportModal } from "@/components/excel-import-modal";
 import { PromssSelector } from "@/components/promss-selector";
-import { UserAvatar } from "@/components/user-avatar";
-import { ErrorDialog } from "@/components/ui/dialog";
 import {
 	Select,
 	SelectContent,
@@ -27,16 +25,13 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import {
-	importUsersBatchAction,
-	toggleUserStatusAction,
-} from "@/features/users/actions";
+import { UserAvatar } from "@/components/user-avatar";
 
 import { CreateUserForm } from "./create-user-form";
+import { ImportUsersModal } from "./import-users-modal";
 import { RenamePromssDialog } from "./rename-promss-dialog";
 import { TransactionHistoryModal } from "./transaction-history-modal";
 import { UserEditForm } from "./user-edit-form";
-import Link from "next/link";
 
 interface Role {
 	id: string;
@@ -242,8 +237,6 @@ export function UsersTable({
 	const [viewHistoryUser, setViewHistoryUser] = useState<User | null>(null);
 	const [showCreateModal, setShowCreateModal] = useState(false);
 	const [renamingPromss, setRenamingPromss] = useState<string | null>(null);
-	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-	const [isPending, startTransition] = useTransition();
 
 	const handleSearch = (term: string) => {
 		const params = new URLSearchParams(searchParams);
@@ -292,24 +285,6 @@ export function UsersTable({
 		router.replace(`${pathname}?${params.toString()}`);
 	};
 
-	const handleToggleStatus = async (userId: string, currentStatus: boolean) => {
-		if (
-			!confirm(
-				currentStatus
-					? "Voulez-vous réactiver cet utilisateur ?"
-					: "Voulez-vous désactiver cet utilisateur ?",
-			)
-		)
-			return;
-		startTransition(async () => {
-			const res = await toggleUserStatusAction({
-				userId,
-				isAsleep: !currentStatus,
-			});
-			if (res.error) setErrorMsg(res.error);
-		});
-	};
-
 	const handleStatusFilter = (status: string) => {
 		const params = new URLSearchParams(searchParams);
 		if (status && status !== "all") params.set("status", status);
@@ -327,8 +302,6 @@ export function UsersTable({
 
 	return (
 		<div className="space-y-4">
-			<ErrorDialog message={errorMsg} onClose={() => setErrorMsg(null)} />
-
 			{/* Toolbar */}
 			<div className="flex flex-col md:flex-row gap-3">
 				{/* Search */}
@@ -381,13 +354,7 @@ export function UsersTable({
 
 				{/* Actions */}
 				<div className="flex gap-2 md:ml-auto">
-					<ExcelImportModal
-						action={importUsersBatchAction}
-						triggerLabel="Importer"
-						modalTitle="Importer des utilisateurs"
-						expectedFormat="Nom, Prenom, Email, Phone, Bucque, Promss, Nums, Tabagn'ss, Balance"
-						fileName="import_users"
-					/>
+					<ImportUsersModal />
 					<button
 						onClick={() => setShowCreateModal(true)}
 						className="flex items-center gap-2 px-4 py-2 bg-accent-600 hover:bg-accent-500 text-white rounded-xl text-sm font-semibold transition-colors shadow-lg shadow-accent-900/20"

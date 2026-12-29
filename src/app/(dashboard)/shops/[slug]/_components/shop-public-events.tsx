@@ -7,17 +7,22 @@ import {
 	IconLogout,
 	IconTicket,
 } from "@tabler/icons-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { useToast } from "@/components/ui/use-toast";
 import { joinEvent, leaveEvent } from "@/features/events/actions";
+import { formatTime, getCoverUrl } from "@/features/events/agenda";
+import { formatDate } from "@/lib/dates";
 
 interface PublicEvent {
 	id: string;
 	name: string;
 	description: string | null;
+	coverImage: string | null;
 	startDate: Date;
+	startTime: string | null;
 	type: string;
 	acompte: number | null;
 	maxParticipants: number | null;
@@ -134,6 +139,23 @@ export function ShopPublicEvents({ events }: Props) {
 							key={event.id}
 							className="flex flex-col gap-3 p-4 rounded-xl bg-elevated border border-border"
 						>
+							{event.coverImage && (
+								<a
+									href={getCoverUrl(event.coverImage)}
+									target="_blank"
+									rel="noopener"
+									aria-label={`Voir le visuel de ${event.name} en grand`}
+									className="relative block h-64 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+								>
+									<Image
+										src={getCoverUrl(event.coverImage)}
+										alt=""
+										fill
+										sizes="(min-width: 768px) 400px, 100vw"
+										className="object-contain"
+									/>
+								</a>
+							)}
 							<div>
 								<div className="flex justify-between items-start">
 									<h3 className="font-bold text-fg">{event.name}</h3>
@@ -147,8 +169,9 @@ export function ShopPublicEvents({ events }: Props) {
 									{event.description}
 								</p>
 								<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fg-subtle mt-2">
-									<span suppressHydrationWarning>
-										{new Date(event.startDate).toLocaleDateString()}
+									<span>
+										{formatDate(event.startDate)}
+										{event.startTime && ` à ${formatTime(event.startTime)}`}
 									</span>
 									<span>{event.type === "SHARED_COST" ? "Coûts Partagés" : "Commercial"}</span>
 									{event.maxParticipants && (

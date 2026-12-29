@@ -4,9 +4,10 @@ import { IconLink, IconLoader2,IconUnlink } from '@tabler/icons-react';
 import { useState, useTransition } from 'react';
 
 import { Input } from "@/components/ui/input";
-import { useToast } from "@/components/ui/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/components/ui/use-toast";
 import { deleteExpenseSplit,getAvailableExpensesAction, linkExpenseToEvent, splitExpense, unlinkExpenseFromEvent } from '@/features/events/actions';
+import { formatDate } from "@/lib/dates";
 
 interface Props {
     event: any;
@@ -70,7 +71,7 @@ export function EventExpenses({ event }: Props) {
                 toast({ title: 'Succès', description: 'Dépense liée', variant: 'default' });
                 setLinkOpen(false);
                 setSelectedExpenseId('');
-            } catch (error) {
+            } catch {
                 toast({ title: 'Erreur', description: 'Impossible de lier la dépense', variant: 'destructive' });
             }
         });
@@ -100,7 +101,7 @@ export function EventExpenses({ event }: Props) {
                     return;
                  }
                  toast({ title: 'Succès', description: 'Dépense déliée', variant: 'default' });
-             } catch (error) {
+             } catch {
                  toast({ title: 'Erreur', description: 'Impossible de délier', variant: 'destructive' });
              }
          });
@@ -165,7 +166,7 @@ export function EventExpenses({ event }: Props) {
                     <tbody className="divide-y divide-border bg-surface-900">
                         {allExpenses.map((e) => (
                             <tr key={e.id} className="hover:bg-elevated/50">
-                                <td className="px-4 py-3">{new Date(e.date).toLocaleDateString()}</td>
+                                <td className="px-4 py-3">{formatDate(e.date)}</td>
                                 <td className="px-4 py-3">{e.description}</td>
                                 <td className="px-4 py-3">
                                     {e.type === 'DIRECT' ? (
@@ -224,7 +225,7 @@ export function EventExpenses({ event }: Props) {
                                     <SelectContent>
                                         {availableExpenses.map(e => (
                                             <SelectItem key={e.id} value={e.id}>
-                                                {e.description} - {(e.amount / 100).toFixed(2)}€ ({new Date(e.date).toLocaleDateString()})
+                                                {e.description} - {(e.amount / 100).toFixed(2)}€ ({formatDate(e.date)})
                                             </SelectItem>
                                         ))}
                                     </SelectContent>

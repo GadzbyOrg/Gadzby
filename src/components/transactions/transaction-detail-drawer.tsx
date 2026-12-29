@@ -39,12 +39,26 @@ const STATUS_LABELS: Record<string, string> = {
 	FAILED: "Échoué",
 };
 
-export function getActorLabels(type: TransactionWithRelations["type"]): {
+type LabelledTransaction = Pick<TransactionWithRelations, "type" | "shop" | "amount">;
+
+/** Les cautions d'emprunt viennent d'une boquette, les pénalités de l'administration. */
+const isLoanDeposit = ({ type, shop }: LabelledTransaction) =>
+	type === "DEPOSIT" && Boolean(shop);
+
+export function getTypeLabel(t: LabelledTransaction): string {
+	if (isLoanDeposit(t)) return t.amount > 0 ? "Caution rendue" : "Caution";
+	return TYPE_LABELS[t.type] ?? "Transaction";
+}
+
+export function getActorLabels(t: LabelledTransaction): {
 	issuer: string;
 	target: string;
 	receiver?: string;
 } {
-	switch (type) {
+	if (isLoanDeposit(t)) {
+		return { issuer: t.amount > 0 ? "Retour validé par" : "Enregistré par", target: "Emprunteur" };
+	}
+	switch (t.type) {
 		case "PURCHASE":
 			return { issuer: "Vendeur", target: "Client" };
 		case "TOPUP":
@@ -183,7 +197,7 @@ export function TransactionDetailDrawer({
 								Détails de la transaction
 							</Drawer.Title>
 							<Drawer.Description className="sr-only">
-								{TYPE_LABELS[t.type] ?? "Transaction"} · {fmtAmount(t.amount)}
+								{getTypeLabel(t)} · {fmtAmount(t.amount)}
 							</Drawer.Description>
 
 							<div className="flex items-start justify-between gap-4 p-5 border-b border-border">
@@ -208,7 +222,7 @@ export function TransactionDetailDrawer({
 									</div>
 									<div className="min-w-0">
 										<p className="text-sm font-semibold text-fg">
-											{TYPE_LABELS[t.type] ?? "Transaction"}
+											{getTypeLabel(t)}
 										</p>
 										<p className="text-xs text-fg-subtle">
 											{t.shop?.name || "Opération"}
@@ -308,7 +322,7 @@ export function TransactionDetailDrawer({
 											</span>
 										)}
 									</Field>
-									<Field label={getActorLabels(t.type).target}>
+									<Field label={getActorLabels(t).target}>
 										<PersonLine
 											person={
 												t.targetUser
@@ -318,7 +332,7 @@ export function TransactionDetailDrawer({
 											linkTo={isAdmin && t.targetUser?.id ? `/admin/users/${t.targetUser.id}` : undefined}
 										/>
 									</Field>
-									<Field label={getActorLabels(t.type).issuer}>
+									<Field label={getActorLabels(t).issuer}>
 										<PersonLine
 											person={
 												t.issuer
@@ -329,7 +343,7 @@ export function TransactionDetailDrawer({
 										/>
 									</Field>
 									{t.receiverUser && (
-										<Field label={getActorLabels(t.type).receiver ?? "Destinataire"}>
+										<Field label={getActorLabels(t).receiver ?? "Destinataire"}>
 											<PersonLine
 												person={{
 													id: t.receiverUser.id,

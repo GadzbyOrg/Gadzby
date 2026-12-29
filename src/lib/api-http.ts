@@ -102,6 +102,7 @@ export const RATE_LIMITS = {
 	write: { bucket: "write", limit: 30, windowMs: MINUTE },
 	webhooks: { bucket: "webhooks", limit: 30, windowMs: MINUTE },
 	context: { bucket: "context-ip", limit: 100, windowMs: MINUTE },
+	calendar: { bucket: "calendar", limit: 60, windowMs: MINUTE },
 	loginIp: { bucket: "login-ip", limit: 10, windowMs: MINUTE },
 	loginUser: { bucket: "login-user", limit: 5, windowMs: MINUTE },
 } satisfies Record<string, RateLimitPolicy>;

@@ -33,7 +33,9 @@ export const processSale = authenticatedAction(
 			targetUserId,
 			items,
 			paymentSource,
-			famsId
+			famsId,
+			undefined,
+			{ acceptDeposit: true } // Le panier affiche la caution
 		);
 
 		revalidatePath(`/shops/${shopSlug}`);
@@ -148,6 +150,7 @@ export const processSelfServicePurchase = authenticatedAction(
 			paymentSource,
 			famsId,
 			descriptionPrefix: "Achat Self-Service:",
+			acceptDeposit: true, // Le panier affiche la caution
 		});
 
 		revalidatePath(`/shops/${shopSlug}`);

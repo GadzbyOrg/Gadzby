@@ -281,6 +281,19 @@ describe("Action error handling", () => {
 		);
 	});
 
+	test("logs the reduced payload when logPayload is set", async () => {
+		const action = authenticatedAction(schema, async () => ({ success: "ok" }), {
+			name: "users.preview",
+			logPayload: ({ test }) => ({ length: test.length }),
+		});
+
+		await action(null, { test: "data" });
+
+		expect(logAction).toHaveBeenCalledWith(
+			expect.objectContaining({ payload: { length: 4 } }),
+		);
+	});
+
 	test("logs the explicit action name instead of a minified stack frame", async () => {
 		const action = authenticatedAction(schema, async () => ({ success: "ok" }), {
 			name: "users.create",

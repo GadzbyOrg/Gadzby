@@ -236,6 +236,8 @@ curl "https://<votre-instance>/api/v1/shops/1520a378-63aa-4667-86f7-d106f618ee68
       "stock": 42,
       "unit": "unit",
       "allowSelfService": true,
+      "depositAmount": null,
+      "loanDurationDays": null,
       "categoryId": "d9e3a4f3-14b8-4965-85aa-f5d4b071e901",
       "category": {
         "id": "d9e3a4f3-14b8-4965-85aa-f5d4b071e901",
@@ -276,6 +278,8 @@ Une boutique inconnue renvoie une liste vide (pas de `404`).
 | `stock` | number | Stock restant, dans l'unité `unit`. **Peut être négatif** : la vente n'est pas bloquée par le stock. |
 | `unit` | string | `unit`, `liter` ou `kg`. |
 | `allowSelfService` | boolean | Achetable via [`POST /me/purchases`](./utilisateur-connecte.md#acheter-en-libre-service). |
+| `depositAmount` | integer \| null | Caution en centimes, débitée en plus du prix et rendue au retour. `null` si le produit est vendu normalement. Voir [Produits sous caution](./achats.md#produits-sous-caution). |
+| `loanDurationDays` | integer \| null | Durée d'emprunt en jours, à titre indicatif. `null` si aucune échéance. |
 | `categoryId` | UUID | Catégorie. |
 | `category` | object | `{ id, name }` de la catégorie. |
 | `eventId` | UUID \| null | Manip' liée. |

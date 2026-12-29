@@ -8,7 +8,7 @@ import {
 	IconLock,
 } from "@tabler/icons-react";
 import Image from "next/image";
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 

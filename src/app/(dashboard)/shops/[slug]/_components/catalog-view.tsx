@@ -15,6 +15,7 @@ interface Product {
 	categoryId: string;
 	allowSelfService: boolean;
 	isArchived: boolean;
+	depositAmount?: number | null;
 	variants?: {
 		id: string;
 		name: string;

@@ -117,6 +117,7 @@ describe("POST /api/v1/me/purchases", () => {
 			items: validBody.items,
 			paymentSource: "PERSONAL",
 			descriptionPrefix: "[API - Kiosk] Achat",
+			acceptDeposit: false,
 		});
 	});
 });

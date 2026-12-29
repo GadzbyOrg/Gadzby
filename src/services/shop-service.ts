@@ -2,7 +2,7 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { eventExpenseSplits, eventParticipants,eventRevenues, events, inventoryAuditItems, inventoryAudits, productCategories, productRestocks, products, productVariants, shopExpenses, shopRoles, shops, shopUsers, transactions } from "@/db/schema";
+import { eventExpenseSplits, eventParticipants,eventRevenues, events, inventoryAuditItems, inventoryAudits, productCategories, productLoans, productRestocks, products, productVariants, shopExpenses, shopRoles, shops, shopUsers, transactions } from "@/db/schema";
 import { ARCHIVED_CATEGORY_NAME, isReservedCategoryName } from "@/features/shops/category-constants";
 import { SHOP_PERMISSIONS } from "@/features/shops/permissions";
 import { AppError } from "@/lib/errors";
@@ -63,6 +63,15 @@ export class ShopService {
 
     static async delete(shopId: string) {
         await db.transaction(async (tx) => {
+            const activeLoan = await tx.query.productLoans.findFirst({
+                where: and(eq(productLoans.shopId, shopId), eq(productLoans.status, "ACTIVE")),
+                columns: { id: true }
+            });
+            if (activeLoan) {
+                throw new AppError("Des cautions sont encore en cours dans ce shop : clôture-les avant de le supprimer");
+            }
+            await tx.delete(productLoans).where(eq(productLoans.shopId, shopId));
+
             const shopEvents = await tx.query.events.findMany({
                 where: eq(events.shopId, shopId),
                 columns: { id: true }
@@ -200,7 +209,7 @@ export class ShopService {
 
     // --- Products ---
 
-    static async createProduct(shopId: string, data: { name: string; description?: string; price: number; stock: number; categoryId: string; unit?: string; allowSelfService?: boolean; fcv?: number, variants?: { name: string; quantity: number; price?: number }[] }, creatorId: string) {
+    static async createProduct(shopId: string, data: { name: string; description?: string; price: number; stock: number; categoryId: string; unit?: string; allowSelfService?: boolean; fcv?: number; depositAmount?: number | null; loanDurationDays?: number | null; variants?: { name: string; quantity: number; price?: number }[] }, creatorId: string) {
         return await db.transaction(async (tx) => {
             const [newProduct] = await tx.insert(products).values({
                 shopId,
@@ -211,7 +220,9 @@ export class ShopService {
                 categoryId: data.categoryId,
                 unit: data.unit,
                 allowSelfService: data.allowSelfService,
-                fcv: data.fcv
+                fcv: data.fcv,
+                depositAmount: data.depositAmount,
+                loanDurationDays: data.loanDurationDays
             }).returning();
 
             if (data.stock > 0) {
@@ -238,7 +249,7 @@ export class ShopService {
         });
     }
 
-    static async updateProduct(shopId: string, productId: string, data: Partial<{ name: string; description?: string; price: number; stock: number; categoryId: string; unit?: string; allowSelfService?: boolean; fcv?: number; variants?: { id?: string; name: string; quantity: number; price?: number }[] }>) {
+    static async updateProduct(shopId: string, productId: string, data: Partial<{ name: string; description?: string; price: number; stock: number; categoryId: string; unit?: string; allowSelfService?: boolean; fcv?: number; depositAmount?: number | null; loanDurationDays?: number | null; variants?: { id?: string; name: string; quantity: number; price?: number }[] }>) {
         await db.transaction(async (tx) => {
             const { variants, ...productData } = data;
             

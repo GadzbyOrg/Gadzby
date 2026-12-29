@@ -17,6 +17,7 @@ import {
 	getUserFamss,
 	processSelfServicePurchase,
 } from "@/features/shops/actions";
+import { getCartTotals } from "@/features/shops/cart";
 
 import { CartSummary } from "./cart-summary";
 import { ProductGrid } from "./product-grid";
@@ -32,6 +33,7 @@ type Product = {
 	categoryId: string; // Ensure compatibility with ProductGrid
 	allowSelfService: boolean;
 	isArchived: boolean;
+	depositAmount?: number | null;
 	variants?: {
 		id: string;
 		name: string;
@@ -110,19 +112,7 @@ export function SelfServiceView({
 		}
 	};
 
-	const cartTotal = Object.entries(cart).reduce((total, [key, qty]) => {
-		if (key.includes(":")) {
-			const [productId, variantId] = key.split(":");
-			const product = availableProducts.find((p) => p.id === productId);
-			const variant = product?.variants?.find((v: any) => v.id === variantId);
-			const price =
-				variant?.price ??
-				(product ? Math.round(product.price * (variant?.quantity || 0)) : 0);
-			return total + price * qty;
-		}
-		const product = availableProducts.find((p) => p.id === key);
-		return total + (product ? product.price * qty : 0);
-	}, 0);
+	const cartTotal = getCartTotals(cart, availableProducts).total;
 
 	const cartItemsCount = Object.values(cart).reduce((a, b) => a + b, 0);
 

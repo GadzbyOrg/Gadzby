@@ -24,6 +24,7 @@ vi.mock("@/db", () => ({
 			famsMembers: { findFirst: vi.fn(), findMany: vi.fn() },
 			users: { findFirst: vi.fn() },
 			transactions: { findMany: vi.fn() },
+			productLoans: { findFirst: vi.fn() },
 		},
 		insert: vi.fn().mockReturnValue({
 			values: vi.fn(),
@@ -151,6 +152,15 @@ describe("Famss Admin Actions", () => {
 			const result = await deleteFamsAction(undefined, { famsId: "fams-1" });
 			expect(result).toEqual({ success: "Fam'ss supprimée" });
 			expect(db.delete).toHaveBeenCalledTimes(2);
+		});
+
+		test("should refuse while a loan is active", async () => {
+			vi.mocked(db.query.productLoans.findFirst).mockResolvedValueOnce({ id: "l1" } as any);
+
+			const result = await deleteFamsAction(undefined, { famsId: "fams-1" });
+
+			expect(result.error).toContain("emprunt sous caution");
+			expect(db.delete).not.toHaveBeenCalled();
 		});
 
 		test("should handle FK violations gracefully", async () => {

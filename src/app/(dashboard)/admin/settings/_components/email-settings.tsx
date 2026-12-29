@@ -11,13 +11,13 @@ import { useActionState, useEffect, useState } from "react";
 import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 
+import { Input } from "@/components/ui/input";
 import {
 	getEmailConfigAction,
 	testEmailConfigAction,
 	updateEmailConfigAction,
 } from "@/features/settings/actions";
 import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
 
 function SubmitButton() {
 	const { pending } = useFormStatus();
@@ -45,7 +45,6 @@ function SubmitButton() {
 }
 
 export function EmailSettings() {
-	// @ts-ignore
 	const [state, action] = useActionState(updateEmailConfigAction as any, {
 		error: undefined,
 		success: undefined,

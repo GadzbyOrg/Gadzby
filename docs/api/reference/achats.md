@@ -13,7 +13,7 @@ Si c'est l'utilisateur lui-même qui achète depuis votre application, utilisez 
 Débite le solde personnel de l'utilisateur, ou celui de sa Fam'ss, pour une liste de produits de la boutique. En une seule opération atomique :
 - le prix est calculé côté Gadzby (prix de manip' ou de variante inclus) ;
 - le stock est décrémenté ;
-- une transaction est créée par article ;
+- une transaction est créée par article (plus une par caution) ;
 - un événement [`shop.purchase.created`](../guides/webhooks.md) est envoyé.
 
 La boutique doit exister et être active. Contrairement à `/me/purchases`, cet endpoint **ne vérifie pas** le libre-service de la boutique ni l'option `allowSelfService` des produits.
@@ -46,6 +46,16 @@ POST /api/v1/shops/{shopId}/purchases
 | `paymentSource` | `"PERSONAL"` \| `"FAMILY"` | Non | `"PERSONAL"` | Solde à débiter. |
 | `famsId` | UUID | Si `FAMILY` | — | Fam'ss à débiter. L'utilisateur doit en être membre (voir [membres d'une Fam'ss](./famss.md#lister-les-membres-dune-famss)). |
 | `descriptionPrefix` | string | Non | `[API - <nom de la clé>] Achat` | Début du libellé de chaque transaction, suivi de `<produit> x<quantité>`. |
+| `acceptDeposit` | boolean | Non | `false` | `true` si vous avez affiché la caution à l'acheteur. Requis dès qu'un article a un `depositAmount`, voir [Produits sous caution](#produits-sous-caution). |
+
+### Produits sous caution
+
+Un produit dont le `depositAmount` n'est pas `null` s'emprunte : la caution est débitée **en plus** du prix, puis rendue par l'équipe de la boutique au retour de l'objet. Le débit total est `(price + depositAmount) × quantity`.
+
+- Sans `"acceptDeposit": true`, l'achat est refusé et rien n'est débité.
+- La caution apparaît dans l'historique comme une transaction `DEPOSIT` (négative à l'emprunt, positive au retour). Si une partie est retenue, elle apparaît comme un `PURCHASE`.
+- L'événement `shop.purchase.created` ne contient que les achats, pas les cautions. Il n'est pas envoyé pour un emprunt gratuit.
+- 20 unités au maximum par article, sans variante.
 
 ### Exemple
 
@@ -83,6 +93,8 @@ La réponse ne contient ni les transactions ni le nouveau solde. Récupérez-les
 | `400` | `Invalid shopId` | `shopId` qui n'est pas un UUID. |
 | `400` | `Certains produits sont invalides ou introuvables` | Produit inexistant ou d'une autre boutique. |
 | `400` | `Variante invalide pour <produit>` | Variante qui n'appartient pas au produit. |
+| `400` | `<produit> est soumis à une caution, qui doit être acceptée` | `acceptDeposit` absent ou `false`. |
+| `400` | `<produit> s'emprunte uniquement à l'unité` / `Maximum 20 emprunts de <produit> à la fois` | Quantité ou variante refusée pour un produit sous caution. |
 | `400` | `Solde insuffisant` | Solde personnel trop faible. |
 | `400` | `Solde insuffisant (Fam'ss)` | Solde de la Fam'ss trop faible. |
 | `400` | `L'utilisateur n'est pas membre de cette famille` | `targetUserId` hors de la Fam'ss. |

@@ -33,7 +33,6 @@ export function FamssSettings() {
 		startTransition(async () => {
 			const formData = new FormData();
 			formData.set("enabled", next ? "true" : "false");
-			// @ts-ignore
 			const res = await updateFamssSettingAction(null, formData);
 			if (res?.success) {
 				setFeedback({ type: "success", message: res.success });

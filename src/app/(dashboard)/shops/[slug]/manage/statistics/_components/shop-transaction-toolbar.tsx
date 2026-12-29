@@ -2,8 +2,6 @@
 
 import {
 	IconSearch,
-	IconSortAscending,
-	IconSortDescending,
 } from "@tabler/icons-react";
 import { usePathname,useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";

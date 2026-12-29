@@ -28,6 +28,7 @@ const purchaseSchema = z.object({
 	paymentSource: z.enum(["PERSONAL", "FAMILY"]).default("PERSONAL"),
 	famsId: z.string().uuid().optional(),
 	descriptionPrefix: z.string().optional(),
+	acceptDeposit: z.boolean().default(false),
 });
 
 export async function POST(
@@ -51,7 +52,8 @@ export async function POST(
 		const parsed = purchaseSchema.safeParse(json.body);
 		if (!parsed.success) return validationError(parsed.error);
 
-		const { targetUserId, items, paymentSource, famsId, descriptionPrefix } = parsed.data;
+		const { targetUserId, items, paymentSource, famsId, descriptionPrefix, acceptDeposit } =
+			parsed.data;
 		if (paymentSource === "FAMILY" && !famsId) {
 			return jsonError(400, "famsId is required when paymentSource is FAMILY");
 		}
@@ -73,6 +75,7 @@ export async function POST(
 				paymentSource,
 				famsId,
 				descriptionPrefix || `[API - ${keyRecord.name}] Achat`,
+				{ acceptDeposit },
 			);
 
 			return NextResponse.json({ success: true }, { status: 201 });
