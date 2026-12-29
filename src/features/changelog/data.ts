@@ -26,6 +26,45 @@ export function compareVersions(a: string, b: string): number {
 /** Plus récente en premier. À compléter à chaque release (le test vérifie la version de package.json). */
 export const CHANGELOG: readonly Release[] = [
 	{
+		version: "1.10.0",
+		date: "2026-12-29",
+		title: "Agenda et cautions",
+		changes: [
+			{
+				kind: "feature",
+				text: "Agenda de la semaine sur l'accueil : les manips de toutes les boquettes jour par jour, avec horaires et affiches. Inscription et paiement de l'acompte directement depuis l'agenda.",
+			},
+			{
+				kind: "feature",
+				text: "Abonnement à l'agenda : retrouve les manips dans l'application calendrier de ton téléphone ou de ton ordinateur, avec le bouton « S'abonner ».",
+			},
+			{
+				kind: "feature",
+				text: "Emprunts sous caution : une boquette peut prêter un objet (outil, jeu, livre…). La caution est débitée à l'emprunt et remboursée au retour. Tes emprunts en cours et leurs échéances s'affichent sur l'accueil.",
+			},
+			{
+				kind: "feature",
+				text: "Page Cautions pour les équipes des boquettes : emprunts en cours, retards, historique, et retenue totale ou partielle avec motif si l'objet est abîmé ou perdu.",
+			},
+			{
+				kind: "improvement",
+				text: "Import Excel des utilisateurs : aperçu avant l'enregistrement, et lignes incomplètes signalées au lieu d'être complétées au hasard.",
+			},
+			{
+				kind: "improvement",
+				text: "Le nom du tabagn'ss apparaît dans le titre de l'onglet du navigateur.",
+			},
+			{
+				kind: "fix",
+				text: "Les inscriptions simultanées à une manip ne peuvent plus dépasser le nombre de places.",
+			},
+			{
+				kind: "fix",
+				text: "Les dates s'affichent partout au format français, à l'heure de Paris.",
+			},
+		],
+	},
+	{
 		version: "1.9.2",
 		date: "2026-12-23",
 		title: "Maintenance",
