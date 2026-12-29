@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { getFamsTransactionsAction } from "@/features/famss/admin-actions";
 import { cancelTransactionAction } from "@/features/transactions/actions";
+import { formatDate, formatTimeOfDay } from "@/lib/dates";
 
 interface Transaction {
     id: string;
@@ -111,7 +112,7 @@ export function FamsTransactionsModal({ fams, onClose }: FamsTransactionsModalPr
                                 {transactions.map((tx) => (
                                     <tr key={tx.id} className="hover:bg-surface-900/50 transition-colors">
                                         <td className="py-3 px-6 text-fg-muted whitespace-nowrap">
-                                            {new Date(tx.createdAt).toLocaleDateString()} <span className="text-xs text-fg-subtle">{new Date(tx.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                            {formatDate(tx.createdAt)} <span className="text-xs text-fg-subtle">{formatTimeOfDay(tx.createdAt)}</span>
                                         </td>
                                         <td className="py-3 px-6">
                                             <div className="text-fg font-medium">{tx.type}</div>

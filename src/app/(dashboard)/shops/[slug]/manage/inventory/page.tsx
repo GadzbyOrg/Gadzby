@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { checkTeamMemberAccess } from "@/features/shops/actions";
 import { getShopAudits } from "@/features/shops/inventory";
+import { formatDate, formatTimeOfDay } from "@/lib/dates";
 
 import DeleteAuditButton from "./_components/DeleteAuditButton";
 import StartAuditButton from "./_components/StartAuditButton";
@@ -87,10 +88,10 @@ export default async function ShopInventoryPage({
 											<div className="flex justify-between items-start">
 												<div>
 													<div className="text-fg font-medium">
-														{new Date(audit.createdAt).toLocaleDateString()}
+														{formatDate(audit.createdAt)}
 													</div>
 													<div className="text-sm text-fg-subtle">
-														{new Date(audit.createdAt).toLocaleTimeString()}
+														{formatTimeOfDay(audit.createdAt)}
 													</div>
 												</div>
 												<span
@@ -177,8 +178,8 @@ export default async function ShopInventoryPage({
 													className="hover:bg-elevated/50 transition-colors"
 												>
 													<td className="px-6 py-4 text-fg">
-														{new Date(audit.createdAt).toLocaleDateString()} à{" "}
-														{new Date(audit.createdAt).toLocaleTimeString()}
+														{formatDate(audit.createdAt)} à{" "}
+														{formatTimeOfDay(audit.createdAt)}
 													</td>
 													<td className="px-6 py-4 text-fg">
 														{audit.creator

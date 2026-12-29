@@ -14,6 +14,7 @@ import { useState, useTransition } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { joinEvent, leaveEvent } from "@/features/events/actions";
 import { formatTime, getCoverUrl } from "@/features/events/agenda";
+import { formatDate } from "@/lib/dates";
 
 interface PublicEvent {
 	id: string;
@@ -168,8 +169,8 @@ export function ShopPublicEvents({ events }: Props) {
 									{event.description}
 								</p>
 								<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fg-subtle mt-2">
-									<span suppressHydrationWarning>
-										{new Date(event.startDate).toLocaleDateString()}
+									<span>
+										{formatDate(event.startDate)}
 										{event.startTime && ` à ${formatTime(event.startTime)}`}
 									</span>
 									<span>{event.type === "SHARED_COST" ? "Coûts Partagés" : "Commercial"}</span>

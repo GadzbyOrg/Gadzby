@@ -10,6 +10,7 @@ import {
 	getShopExpenses,
 } from "@/features/shops/expenses";
 import { getPennylaneConfig } from "@/features/shops/pennylane-config";
+import { formatDate } from "@/lib/dates";
 
 import { DeleteExpenseButton } from "./_components/delete-expense-button";
 import { PennylaneImportModal } from "./_components/pennylane-import-modal";
@@ -170,7 +171,7 @@ export default async function ShopExpensesPage({
 												className="hover:bg-elevated/50 transition-colors"
 											>
 												<td className="px-6 py-4 whitespace-nowrap">
-													{new Date(expense.date).toLocaleDateString()}
+													{formatDate(expense.date)}
 												</td>
 												<td className="px-6 py-4 font-medium text-fg">
 													{expense.description}
@@ -221,7 +222,7 @@ export default async function ShopExpensesPage({
 														{expense.description}
 													</div>
 													<div className="text-xs text-fg-muted capitalize flex items-center gap-1.5 min-w-0 mt-0.5">
-														<span className="shrink-0">{new Date(expense.date).toLocaleDateString()}</span>
+														<span className="shrink-0">{formatDate(expense.date)}</span>
 														<span className="w-0.5 h-0.5 bg-fg-subtle rounded-full shrink-0"></span>
 														<span className="truncate">{expense.issuer.prenom} {expense.issuer.nom}</span>
 													</div>

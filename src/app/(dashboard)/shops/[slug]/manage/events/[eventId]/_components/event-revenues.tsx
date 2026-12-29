@@ -14,6 +14,7 @@ import {
 	createEventRevenue,
 	deleteEventRevenue,
 } from "@/features/events/actions";
+import { formatDate } from "@/lib/dates";
 
 interface Props {
 	event: any;
@@ -186,7 +187,7 @@ export function EventRevenues({ event, revenues = [] }: Props) {
 											Par {rev.issuer?.prenom} {rev.issuer?.nom}
 										</span>
 										<span>•</span>
-										<span>{new Date(rev.date).toLocaleDateString()}</span>
+										<span>{formatDate(rev.date)}</span>
 									</div>
 								</div>
 							</div>

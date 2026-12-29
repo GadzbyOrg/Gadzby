@@ -28,6 +28,7 @@ import {
 	startEvent,
 } from "@/features/events/actions";
 import { formatTime } from "@/features/events/agenda";
+import { formatDate } from "@/lib/dates";
 
 import { EventForm } from "../create/event-form";
 import { EventDashboard } from "./_components/event-dashboard";
@@ -374,10 +375,10 @@ export function EventDetailsView({ event, slug, stats }: Props) {
 					</div>
 					<p className="text-fg-muted text-sm">
 						{event.type === "SHARED_COST" ? "Coûts Partagés" : "Commercial"} •
-						Du {new Date(event.startDate).toLocaleDateString()}
+						Du {formatDate(event.startDate)}
 						{event.startTime && ` à ${formatTime(event.startTime)}`}
 						{event.endDate &&
-							` au ${new Date(event.endDate).toLocaleDateString()}`}
+							` au ${formatDate(event.endDate)}`}
 						{event.endTime &&
 							(event.endDate
 								? ` à ${formatTime(event.endTime)}`

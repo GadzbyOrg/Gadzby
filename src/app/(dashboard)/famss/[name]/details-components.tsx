@@ -8,6 +8,7 @@ import {
 	addMemberAction,
 	transferToFamsAction,
 } from "@/features/famss/actions";
+import { formatDate } from "@/lib/dates";
 
 export function AddMemberForm({ famsName }: { famsName: string }) {
 	const [status, setStatus] = useState<{
@@ -347,7 +348,7 @@ export function MembershipRequestsList({
 									{req.user.username}
 								</div>
 								<div className="text-xs text-fg-subtle">
-									{new Date(req.createdAt).toLocaleDateString()}
+									{formatDate(req.createdAt)}
 								</div>
 							</div>
 						</div>

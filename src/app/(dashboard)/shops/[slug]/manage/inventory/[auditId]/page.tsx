@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { checkTeamMemberAccess } from "@/features/shops/actions";
 import { getAudit } from "@/features/shops/inventory";
+import { formatDate, formatTimeOfDay } from "@/lib/dates";
 
 import DeleteAuditButton from "../_components/DeleteAuditButton";
 import AuditForm from "./_components/AuditForm";
@@ -51,7 +52,7 @@ export default async function AuditPage({
 				</Link>
 				<span>/</span>
 				<span className="text-fg font-medium">
-					Audit du {new Date(audit.createdAt).toLocaleDateString()}
+					Audit du {formatDate(audit.createdAt)}
 				</span>
 			</div>
 
@@ -79,7 +80,7 @@ export default async function AuditPage({
 				</div>
 				<p className="text-fg-muted">
 					{audit.status === "COMPLETED"
-						? `Validé le ${new Date(audit.completedAt!).toLocaleDateString()} à ${new Date(audit.completedAt!).toLocaleTimeString()}`
+						? `Validé le ${formatDate(audit.completedAt!)} à ${formatTimeOfDay(audit.completedAt!)}`
 						: "Veuillez compter les stocks réels et saisir les valeurs ci-dessous."}
 				</p>
 			</header>
